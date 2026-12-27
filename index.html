@@ -100,14 +100,17 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <label class="fl">Category<select id="adCategory"><option>Shopping</option><option>Education</option><option>Food</option><option>Beauty</option><option>Services</option><option>Other</option></select></label>
 </div>
 <label class="fl">Redirect link — poster click opens this<input id="adLink" value="https://t.me/"></label>
-<label class="fl">Poster sub-text (optional)<input id="adSubtext" placeholder="e.g. Limited time offer"></label>
 <h3>Poster image — resizer</h3>
 <p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
 <input type="file" id="posterFile" accept="image/*,.heic,.heif">
 <div class="err" id="posterMsg" role="status"></div>
 <canvas id="posterCanvas" width="1080" height="675"></canvas>
 <div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
-<label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" value="10"></label>
+<label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" step="any" value="10"></label>
+<label class="fl">Pay per click (TON) — you choose<select id="adRate"><option value="0.01">0.01 TON per click</option><option value="0.02">0.02 TON per click</option><option value="0.03">0.03 TON per click</option><option value="0.04">0.04 TON per click</option><option value="0.05">0.05 TON per click</option><option value="0.10">0.10 TON per click</option><option value="custom">Custom amount…</option></select></label>
+<label class="fl hidden" id="adRateCustomWrap">Custom per click (TON)<input id="adRateCustom" type="number" min="0.001" step="any" placeholder="e.g. 0.02"></label>
+<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get</span><b>1,000 clicks</b></div>
+<p class="sub" id="clicksFormula" style="margin-top:-4px">At 0.01 TON per click. Clicks = budget ÷ rate.</p>
 <label class="fl">Schedule start<input id="adStart" type="datetime-local"></label>
 <label class="fl">Schedule end<input id="adEnd" type="datetime-local"></label>
 <button id="createAd" style="width:100%">Submit ad for review</button>
@@ -232,12 +235,16 @@ $('posterFile').onchange=async e=>{const input=e.target;const f=input.files&&inp
  }finally{if(url)URL.revokeObjectURL(url);input.value=''}};
 $('downloadPoster').onclick=()=>{const a=document.createElement('a');a.download='stargram-poster-1080x675.jpg';
  a.href=$('posterCanvas').toDataURL('image/jpeg',.92);a.click()};
-$('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value,st=$('adStart').value,en=$('adEnd').value,hl=$('adHeadline').value.trim(),bt=$('adButton').value.trim()||'Shop Now',cat=$('adCategory').value,sub=$('adSubtext').value.trim();
+function adRateValue(){return $('adRate').value==='custom'?(parseFloat($('adRateCustom').value)||0):parseFloat($('adRate').value)}
+function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const clicks=rate>0?Math.floor(bud/rate):0;$('clicksEstimate').innerHTML='<span>You will get</span><b>'+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('At '+rate+' TON per click. Clicks = budget ÷ rate.'):'Enter a per-click amount above 0.'}
+$('adBudget').addEventListener('input',updateClicksEstimate);$('adRate').addEventListener('change',updateClicksEstimate);$('adRateCustom').addEventListener('input',updateClicksEstimate);updateClicksEstimate();
+$('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value,st=$('adStart').value,en=$('adEnd').value,hl=$('adHeadline').value.trim(),bt=$('adButton').value.trim()||'Shop Now',cat=$('adCategory').value;
  if(!t||!hl||!b||!/^https:\/\/\S+/.test(l)||l==='https://t.me/')return $('advMsg').textContent='Fill campaign title, poster headline, brand and a full https:// redirect link.';
  if(bud<10)return $('advMsg').textContent='Minimum budget is 10 TON.';
+ const rate=adRateValue();if(!(rate>0))return $('advMsg').textContent='Enter a per-click amount above 0 TON.';
  if(!st||!en)return $('advMsg').textContent='Pick schedule start and end date/time.';
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
- const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,subtext:sub,rate:'0.01 TON/click',budget:bud+' TON',budgetLeft:bud+' TON',link:l,img:posterData,start:st,end:en});
+ const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud/rate),link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
 function renderActivity(){let a=store.get('activity',[]);
  if(user&&user.test&&!a.some(x=>x.demoSeed))a=[...a,{label:'Demo TON (TEST ONLY)',amount:100,dir:'in',status:'Verified',demoSeed:true}];
