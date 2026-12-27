@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stargram Admin</title>
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
@@ -11,6 +12,7 @@
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#79c6f2 0,#a9ddf7 220px,#e2f4fe 60%,#f0faff 100%);color:#0a2e4a;min-height:100vh}
 .wrap{max-width:640px;margin:auto;padding:22px 14px 36px}
 h1{margin:6px 0 8px;font-size:34px;letter-spacing:-.6px;color:#0a2e4a;text-align:center}
+.version{display:inline-block;background:#d8f1fd;color:#1479b8;border:1px solid #fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:800;box-shadow:0 6px 16px rgba(70,150,210,.18)}
 .owner{text-align:center;color:#38607f;font-size:16px;line-height:1.45;margin:0 auto 18px;max-width:520px}
 .card{background:rgba(242,250,255,.92);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.95);border-radius:30px;box-shadow:0 12px 30px rgba(70,150,210,.20);padding:20px;margin-bottom:16px}
 .toggle{display:flex;background:#fff;border-radius:999px;padding:4px;margin-bottom:18px}
@@ -65,6 +67,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
   <!-- ===== Auth ===== -->
   <section id="authView">
     <h1>Stargram Admin</h1>
+    <p style="text-align:center;margin:0 0 12px"><span class="version" id="versionBadge">New 27 Dec 9:40</span></p>
     <p class="owner">Owner / Admin only. This separate admin login is not part of the main Stargram app.</p>
     <div class="card">
       <div class="toggle" role="tablist">
@@ -100,24 +103,41 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
     <div class="topbar">
       <div>
         <h1>Admin panel 🛡️</h1>
-        <div class="who" id="whoAmI"></div>
+        <div class="who" id="whoAmI"></div><p style="margin:8px 0 0"><span class="version">New 27 Dec 9:40</span></p>
       </div>
       <button type="button" class="small-btn ghost" id="logoutBtn">Log out</button>
     </div>
     <div class="msg" id="panelMsg" role="alert"></div>
 
+    <h2>Overview</h2>
     <div class="grid">
+      <div class="stat"><div class="label">Total ads</div><div class="value" id="statCampaigns">0</div><div class="sub" id="statCampaignsSub"></div></div>
+      <div class="stat"><div class="label">Ads need approve</div><div class="value" id="statPendingAds">0</div><div class="sub">Waiting verification</div></div>
+      <div class="stat"><div class="label">Live ads</div><div class="value" id="statLiveAds">0</div><div class="sub" id="statLiveAdsSub"></div></div>
+      <div class="stat"><div class="label">Rejected ads</div><div class="value" id="statRejectedAds">0</div><div class="sub" id="statRejectedAdsSub"></div></div>
       <div class="stat"><div class="label">Users</div><div class="value" id="statUsers">0</div><div class="sub" id="statUsersSub"></div></div>
-      <div class="stat"><div class="label">Campaigns</div><div class="value" id="statCampaigns">0</div><div class="sub" id="statCampaignsSub"></div></div>
+      <div class="stat"><div class="label">Deposits</div><div class="value" id="statDeposits">0</div><div class="sub" id="statDepositsSub"></div></div>
+      <div class="stat"><div class="label">Withdrawals</div><div class="value" id="statWithdrawals">0</div><div class="sub" id="statWithdrawalsSub"></div></div>
+      <div class="stat"><div class="label">Affiliates</div><div class="value" id="statAffiliates">0</div><div class="sub" id="statAffiliatesSub"></div></div>
+      <div class="stat"><div class="label">Vault · Proof of Reserve</div><div class="value" id="statVault">0 TON</div><div class="sub" id="statVaultSub"></div></div>
       <div class="stat"><div class="label">Gross spend</div><div class="value" id="statGross">$0.00</div><div class="sub" id="statGrossSub"></div></div>
       <div class="stat"><div class="label">Platform + affiliate</div><div class="value" id="statPlatform">$0.00</div><div class="sub">20% platform · 10% affiliate</div></div>
     </div>
 
-    <h2 id="queueTitle">Ad verification queue (0)</h2>
+    <h2 id="queueTitle">Approve ads (0)</h2>
     <div id="queueList"></div>
 
-    <h2>Deposit verification</h2>
+    <h2 id="allAdsTitle">All ads (0)</h2>
+    <div id="insightList"></div>
+
+    <h2 id="depositTitle">Deposits (0)</h2>
     <div id="depositList"></div>
+
+    <h2 id="withdrawalTitle">Withdrawals (0)</h2>
+    <div id="withdrawalList"></div>
+
+    <h2>Vault · Proof of Reserve</h2>
+    <div id="vaultList"></div>
 
     <h2 id="affiliateTitle">Affiliates (0)</h2>
     <div class="grid">
@@ -126,11 +146,8 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
     </div>
     <div id="affiliateList"></div>
 
-    <h2>Users</h2>
+    <h2 id="usersTitle">Users (0)</h2>
     <div id="userList"></div>
-
-    <h2>All advertiser insights</h2>
-    <div id="insightList"></div>
 
     <p class="foot">Stargram Admin · Data is saved on this device until the backend is connected.</p>
   </section>
@@ -166,13 +183,14 @@ function loadAdmins(){
 function saveAdmins(a){ localStorage.setItem(LS_ADMINS, JSON.stringify(a)); }
 
 function emptyData(){
-  return { users:[], campaigns:[], deposits:[], affiliates:[] };
+  return { users:[], campaigns:[], deposits:[], withdrawals:[], affiliates:[] };
 }
 function loadData(){
   try {
     var d = JSON.parse(localStorage.getItem(LS_DATA) || "null");
     if (d && Array.isArray(d.users) && Array.isArray(d.campaigns) && Array.isArray(d.deposits)) {
       if (!Array.isArray(d.affiliates)) d.affiliates = [];
+      if (!Array.isArray(d.withdrawals)) d.withdrawals = [];
       // Remove old placeholder records once; keep any real records.
       var edUsers={"u1":1,"u2":1,"u3":1}, edCampaigns={"c1":1,"c2":1,"c3":1}, edDeposits={"d1":1,"d2":1}, edAffiliates={"a1":1,"a2":1,"a3":1};
       d.users=d.users.filter(function(u){return !edUsers[u.id];});
@@ -304,47 +322,122 @@ function showPanel(username){
   renderPanel();
 }
 
+function statusPill(status){
+  var st=String(status||"pending").toLowerCase();
+  var cls=(st==="live"||st==="verified"||st==="paid"||st==="approved")?"pill live":(st==="rejected"||st==="banned")?"pill banned":"pill";
+  return '<span class="'+cls+'">'+esc(st.charAt(0).toUpperCase()+st.slice(1))+'</span>';
+}
+function when(v){ return v?esc(String(v).replace("T"," ").slice(0,16)):""; }
+
 function renderPanel(){
   var data = loadData();
+  var withdrawals = Array.isArray(data.withdrawals) ? data.withdrawals : [];
+  var affiliates = Array.isArray(data.affiliates) ? data.affiliates : [];
   var advertisers = data.users.filter(function(u){ return u.role === "advertiser"; }).length;
   var creators = data.users.filter(function(u){ return u.role === "creator"; }).length;
+  var banned = data.users.filter(function(u){ return u.banned; }).length;
   var pendingAds = data.campaigns.filter(function(c){ return c.status === "pending"; });
+  var liveAds = data.campaigns.filter(function(c){ return c.status === "live"; });
+  var rejectedAds = data.campaigns.filter(function(c){ return c.status === "rejected"; });
+  var pausedAds = data.campaigns.filter(function(c){ return c.status === "paused"; });
   var gross = data.campaigns.reduce(function(sum, c){ return sum + Number(c.spentUsd || 0); }, 0);
+  var pendingDeposits = data.deposits.filter(function(d){ return d.status === "pending"; });
+  var verifiedDeposits = data.deposits.filter(function(d){ return d.status === "verified"; });
+  var pendingWithdrawals = withdrawals.filter(function(w){ return w.status === "pending"; });
+  var paidWithdrawals = withdrawals.filter(function(w){ return w.status === "paid" || w.status === "verified"; });
+  var sumTon=function(list){return list.reduce(function(a,x){return a+Number(x.amountTon||0);},0);};
+  var verifiedIn=sumTon(verifiedDeposits), paidOut=sumTon(paidWithdrawals);
+  var reserve=Math.round((verifiedIn-paidOut)*10000)/10000;
+  var userBalances=data.users.reduce(function(a,u){return a+Math.max(0,Number(u.balanceTon||0));},0);
+  var affiliateSummary = affiliates.reduce(function(sum, a){
+    var t = affiliateTotals(a);
+    sum.members += Math.max(0, Number(a.members || 0));
+    sum.profitTon += t.profitTon; sum.commissionTon += t.commissionTon;
+    sum.pendingTon += t.pendingTon; sum.paidTon += t.paidTon;
+    return sum;
+  }, { members:0, profitTon:0, commissionTon:0, pendingTon:0, paidTon:0 });
+  var owed=Math.round((userBalances+sumTon(pendingWithdrawals)+affiliateSummary.pendingTon)*10000)/10000;
+  var coverage=owed>0?Math.round(reserve/owed*100):(reserve>0?100:0);
 
-  $("statUsers").textContent = data.users.length;
-  $("statUsersSub").textContent = advertisers + " advertisers · " + creators + " creators";
   $("statCampaigns").textContent = data.campaigns.length;
-  $("statCampaignsSub").textContent = pendingAds.length + " waiting verification";
+  $("statCampaignsSub").textContent = pendingAds.length+" pending · "+liveAds.length+" live · "+rejectedAds.length+" rejected";
+  $("statPendingAds").textContent = pendingAds.length;
+  $("statLiveAds").textContent = liveAds.length;
+  $("statLiveAdsSub").textContent = pausedAds.length+" paused";
+  $("statRejectedAds").textContent = rejectedAds.length;
+  $("statRejectedAdsSub").textContent = data.campaigns.length?Math.round(rejectedAds.length/data.campaigns.length*100)+"% of all ads":"No ads yet";
+  $("statUsers").textContent = data.users.length;
+  $("statUsersSub").textContent = advertisers + " advertisers · " + creators + " creators · "+banned+" banned";
+  $("statDeposits").textContent = data.deposits.length;
+  $("statDepositsSub").textContent = pendingDeposits.length+" pending ("+ton(sumTon(pendingDeposits))+") · Verified "+ton(verifiedIn);
+  $("statWithdrawals").textContent = withdrawals.length;
+  $("statWithdrawalsSub").textContent = pendingWithdrawals.length+" pending ("+ton(sumTon(pendingWithdrawals))+") · Paid "+ton(paidOut);
+  $("statAffiliates").textContent = affiliates.length;
+  $("statAffiliatesSub").textContent = affiliateSummary.members+" members · Pending "+ton(affiliateSummary.pendingTon);
+  $("statVault").textContent = ton(reserve);
+  $("statVaultSub").textContent = "Owed "+ton(owed)+" · Coverage "+coverage+"%";
   $("statGross").textContent = money(gross);
   $("statGrossSub").textContent = "Creators " + money(gross * 0.70) + " (70%)";
   $("statPlatform").textContent = money(gross * 0.30);
 
-  $("queueTitle").textContent = "Ad verification queue (" + pendingAds.length + ")";
-  $("queueList").innerHTML = pendingAds.length ? pendingAds.map(function(c){
-    return '<div class="row"><div class="main"><div class="title">' + esc(c.title) + '</div>' +
-      '<div class="meta">by @' + esc(c.advertiser) + ' · Budget ' + esc(c.budgetTon) + ' TON · <span class="pill">Pending</span></div></div>' +
-      '<div class="actions"><button type="button" class="small-btn" data-action="approve-ad" data-id="' + esc(c.id) + '">Approve</button>' +
-      '<button type="button" class="small-btn danger" data-action="reject-ad" data-id="' + esc(c.id) + '">Reject</button></div></div>';
-  }).join("") : '<div class="empty">Queue is clear. New ads appear here for approval before going live.</div>';
+  var adRow=function(c,actions){
+    return '<div class="row"><div class="main"><div class="title">' + esc(c.title||"Untitled ad") + '</div>' +
+      '<div class="meta">by @' + esc(c.advertiser||"") + ' · Budget ' + esc(c.budgetTon==null?0:c.budgetTon) + ' TON' +
+      (c.rateTon!=null?' · '+esc(c.rateTon)+' TON/click':'') +
+      ' · Verified clicks ' + esc(c.verifiedClicks||0) + ' · Spend ' + money(c.spentUsd) +
+      (c.redirectUrl?'<br>'+esc(c.redirectUrl):'') + (c.created?'<br>'+when(c.created):'') +
+      ' · ' + statusPill(c.status) + '</div></div><div class="actions">'+actions+'</div></div>';
+  };
+  var approveReject=function(c){
+    return '<button type="button" class="small-btn" data-action="approve-ad" data-id="' + esc(c.id) + '">Approve</button>' +
+      '<button type="button" class="small-btn danger" data-action="reject-ad" data-id="' + esc(c.id) + '">Reject</button>';
+  };
 
-  var pendingDeposits = data.deposits.filter(function(d){ return d.status === "pending"; });
-  $("depositList").innerHTML = pendingDeposits.length ? pendingDeposits.map(function(d){
+  $("queueTitle").textContent = "Approve ads (" + pendingAds.length + ")";
+  $("queueList").innerHTML = pendingAds.length ? pendingAds.map(function(c){return adRow(c,approveReject(c));}).join("")
+    : '<div class="empty">Queue is clear. New ads appear here for approval before going live.</div>';
+
+  $("allAdsTitle").textContent = "All ads (" + data.campaigns.length + ")";
+  $("insightList").innerHTML = data.campaigns.length ? data.campaigns.map(function(c){
+    var actions="";
+    if(c.status==="pending"||c.status==="rejected") actions=approveReject(c);
+    else if(c.status==="live") actions='<button type="button" class="small-btn ghost" data-action="pause-ad" data-id="'+esc(c.id)+'">Pause</button>'+approveReject(c);
+    else if(c.status==="paused") actions='<button type="button" class="small-btn" data-action="approve-ad" data-id="'+esc(c.id)+'">Resume</button>'+approveReject(c);
+    return adRow(c,actions);
+  }).join("") : '<div class="empty">No ads yet.</div>';
+
+  $("depositTitle").textContent = "Deposits (" + data.deposits.length + " · " + pendingDeposits.length + " pending)";
+  $("depositList").innerHTML = data.deposits.length ? data.deposits.map(function(d){
     return '<div class="row"><div class="main"><div class="title">+' + esc(d.amountTon) + ' TON deposit</div>' +
-      '<div class="meta">@' + esc(d.username) + ' · ' + esc(d.created) + ' · <span class="pill">Pending</span></div></div>' +
-      '<div class="actions"><button type="button" class="small-btn" data-action="verify-deposit" data-id="' + esc(d.id) + '">Verify &amp; add to balance</button>' +
-      '<button type="button" class="small-btn danger" data-action="reject-deposit" data-id="' + esc(d.id) + '">Reject</button></div></div>';
-  }).join("") : '<div class="empty">No pending deposits. New deposits appear here for verification before balance is added.</div>';
+      '<div class="meta">@' + esc(d.username||"") + (d.created?' · '+when(d.created):'') +
+      (d.txHash?'<br>Tx: '+esc(d.txHash):'') + (d.wallet?'<br>Wallet: '+esc(d.wallet):'') +
+      ' · ' + statusPill(d.status) + '</div></div>' +
+      '<div class="actions">' + (d.status==="pending"
+        ? '<button type="button" class="small-btn" data-action="verify-deposit" data-id="' + esc(d.id) + '">Verify &amp; add to balance</button>' +
+          '<button type="button" class="small-btn danger" data-action="reject-deposit" data-id="' + esc(d.id) + '">Reject</button>' : '') +
+      '</div></div>';
+  }).join("") : '<div class="empty">No deposits yet. New deposits appear here for verification before balance is added.</div>';
 
-  var affiliates = Array.isArray(data.affiliates) ? data.affiliates : [];
-  var affiliateSummary = affiliates.reduce(function(sum, a){
-    var t = affiliateTotals(a);
-    sum.members += Math.max(0, Number(a.members || 0));
-    sum.profitTon += t.profitTon;
-    sum.commissionTon += t.commissionTon;
-    sum.pendingTon += t.pendingTon;
-    sum.paidTon += t.paidTon;
-    return sum;
-  }, { members:0, profitTon:0, commissionTon:0, pendingTon:0, paidTon:0 });
+  $("withdrawalTitle").textContent = "Withdrawals (" + withdrawals.length + " · " + pendingWithdrawals.length + " pending)";
+  $("withdrawalList").innerHTML = withdrawals.length ? withdrawals.map(function(w){
+    var fee=w.feeTon!=null?Number(w.feeTon):Math.round(Number(w.amountTon||0)*0.05*10000)/10000;
+    var receive=w.receiveTon!=null?Number(w.receiveTon):Math.round((Number(w.amountTon||0)-fee)*10000)/10000;
+    return '<div class="row"><div class="main"><div class="title">-' + esc(w.amountTon) + ' TON withdrawal</div>' +
+      '<div class="meta">@' + esc(w.username||"") + ' · Fee ' + ton(fee) + ' · Receive ' + ton(receive) +
+      (w.created?' · '+when(w.created):'') + (w.wallet?'<br>Wallet: '+esc(w.wallet):'') +
+      (w.txHash?'<br>Tx: '+esc(w.txHash):'') + ' · ' + statusPill(w.status) + '</div></div>' +
+      '<div class="actions">' + (w.status==="pending"
+        ? '<button type="button" class="small-btn" data-action="pay-withdrawal" data-id="' + esc(w.id) + '">Mark paid</button>' +
+          '<button type="button" class="small-btn danger" data-action="reject-withdrawal" data-id="' + esc(w.id) + '">Reject</button>' : '') +
+      '</div></div>';
+  }).join("") : '<div class="empty">No withdrawals yet.</div>';
+
+  $("vaultList").innerHTML =
+    '<div class="row"><div class="main"><div class="title">Company funds '+ton(reserve)+'</div>' +
+    '<div class="meta">Verified deposits in '+ton(verifiedIn)+' · Withdrawals paid out '+ton(paidOut)+
+    '<br>Owed to users '+ton(owed)+' (balances '+ton(userBalances)+' · pending withdrawals '+ton(sumTon(pendingWithdrawals))+
+    ' · affiliate pending '+ton(affiliateSummary.pendingTon)+')<br>Coverage '+coverage+'% · TON in app is only a number; real funds stay in the separate company wallet.</div></div></div>';
+
   $("affiliateTitle").textContent = "Affiliates (" + affiliates.length + ")";
   $("statAffiliateProfit").textContent = ton(affiliateSummary.profitTon);
   $("statAffiliateMembers").textContent = affiliateSummary.members + " members joined";
@@ -352,7 +445,7 @@ function renderPanel(){
   $("statAffiliateCommissionSub").textContent = "Pending " + ton(affiliateSummary.pendingTon) + " · Paid " + ton(affiliateSummary.paidTon);
   $("affiliateList").innerHTML = affiliates.length ? affiliates.map(function(a){
     var t = affiliateTotals(a);
-    return '<div class="row"><div class="main"><div class="title">@' + esc(a.username) + ' · <span class="pill live">' + esc(a.code || "No code") + '</span></div>' +
+    return '<div class="row"><div class="main"><div class="title">@' + esc(a.username) + '</div>' +
       '<div class="meta">Members ' + esc(Math.max(0, Number(a.members || 0))) + ' · Profit ' + ton(t.profitTon) +
       '<br>20% commission ' + ton(t.commissionTon) + ' · Pending ' + ton(t.pendingTon) + ' · Paid ' + ton(t.paidTon) + '</div></div>' +
       '<div class="actions">' + (t.pendingTon > 0
@@ -361,11 +454,13 @@ function renderPanel(){
   }).join("") + '<div class="empty"><strong>Total:</strong> ' + affiliateSummary.members + ' members · Profit ' + ton(affiliateSummary.profitTon) +
     ' · 20% commission ' + ton(affiliateSummary.commissionTon) + ' · Pending ' + ton(affiliateSummary.pendingTon) +
     ' · Paid ' + ton(affiliateSummary.paidTon) + '</div>'
-    : '<div class="empty">No affiliates yet. Each registered user gets their own affiliate code.</div>';
+    : '<div class="empty">No affiliates yet. Invite counts automatically when a member registers through a share link.</div>';
 
+  $("usersTitle").textContent = "Users (" + data.users.length + ")";
   $("userList").innerHTML = data.users.length ? data.users.map(function(u){
     return '<div class="row"><div class="main"><div class="title">@' + esc(u.username) + '</div>' +
-      '<div class="meta">' + esc(u.role) + ' · Balance ' + esc(u.balanceTon) + ' TON' +
+      '<div class="meta">' + esc(u.role||"user") + ' · Balance ' + esc(u.balanceTon==null?0:u.balanceTon) + ' TON' +
+      (u.created?' · '+when(u.created):'') +
       (u.banned ? ' · <span class="pill banned">Banned</span>' : '') + '</div></div>' +
       '<div class="actions">' +
       (u.banned
@@ -373,16 +468,6 @@ function renderPanel(){
         : '<button type="button" class="small-btn ghost" data-action="ban-user" data-id="' + esc(u.id) + '">Ban</button>') +
       '<button type="button" class="small-btn danger" data-action="delete-user" data-id="' + esc(u.id) + '">Delete</button></div></div>';
   }).join("") : '<div class="empty">No users yet.</div>';
-
-  $("insightList").innerHTML = data.campaigns.length ? data.campaigns.map(function(c){
-    var badge = c.status === "live" ? '<span class="pill live">Live</span>'
-      : c.status === "rejected" ? '<span class="pill banned">Rejected</span>'
-      : '<span class="pill">Pending</span>';
-    return '<div class="row"><div class="main"><div class="title">' + esc(c.title) + '</div>' +
-      '<div class="meta">by @' + esc(c.advertiser) + ' · Budget ' + esc(c.budgetTon) + ' TON · Verified clicks ' +
-      esc(c.verifiedClicks) + ' · Spend ' + money(c.spentUsd) + '</div></div>' +
-      '<div class="actions">' + badge + '</div></div>';
-  }).join("") : '<div class="empty">No campaigns yet.</div>';
 }
 
 document.addEventListener("click", function(ev){
@@ -395,9 +480,24 @@ document.addEventListener("click", function(ev){
   var data = loadData();
   var note = "";
 
-  if (action === "approve-ad" || action === "reject-ad") {
+  if (action === "approve-ad" || action === "reject-ad" || action === "pause-ad") {
     data.campaigns.forEach(function(c){
-      if (c.id === id) { c.status = action === "approve-ad" ? "live" : "rejected"; note = c.title + (action === "approve-ad" ? " approved and live." : " rejected."); }
+      if (c.id === id) {
+        c.status = action === "approve-ad" ? "live" : action === "pause-ad" ? "paused" : "rejected";
+        note = c.title + (action === "approve-ad" ? " approved and live." : action === "pause-ad" ? " paused." : " rejected.");
+      }
+    });
+  } else if (action === "pay-withdrawal" || action === "reject-withdrawal") {
+    (data.withdrawals || []).forEach(function(w){
+      if (w.id === id && w.status === "pending") {
+        w.status = action === "pay-withdrawal" ? "paid" : "rejected";
+        if (action === "pay-withdrawal") {
+          note = "Withdrawal marked paid: " + w.amountTon + " TON to @" + w.username + ".";
+        } else {
+          data.users.forEach(function(u){ if (u.username === w.username) u.balanceTon = Math.round((Number(u.balanceTon||0) + Number(w.amountTon||0)) * 10000) / 10000; });
+          note = "Withdrawal rejected. " + w.amountTon + " TON returned to @" + w.username + ".";
+        }
+      }
     });
   } else if (action === "verify-deposit" || action === "reject-deposit") {
     data.deposits.forEach(function(d){
