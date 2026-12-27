@@ -261,5 +261,9 @@ $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.tri
  if(amt>realBalance())return $('wdMsg').textContent='Insufficient real balance. Demo/pending amounts cannot withdraw.';
  const a=store.get('activity',[]);a.unshift({label:`Withdrawal ${amt} TON (fee ${(amt*.05).toFixed(2)}, receive ${(amt*.95).toFixed(2)})`,amount:amt,dir:'out',status:'Pending'});store.set('activity',a);renderActivity();
  $('wdMsg').style.color='#15803d';$('wdMsg').textContent='Withdrawal request saved as Pending. Balance unchanged until admin verifies and pays.'};
+let starTaps=0,starTimer=null;
+$('logo').onclick=()=>{starTaps++;clearTimeout(starTimer);
+ if(starTaps>=5){starTaps=0;location.href='admin.html';return}
+ starTimer=setTimeout(()=>{starTaps=0},2000)};
 showApp();
 </script></body></html>
