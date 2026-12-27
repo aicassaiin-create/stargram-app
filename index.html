@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stargram</title><meta name="description" content="Stargram — poster ads for Telegram. Share posters, earn per verified click.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#eaf3ff,#fff 55%,#e3efff);color:#0b2a5b;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:16px 14px 92px}
+.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid rgba(37,99,235,.18);border-radius:20px;box-shadow:0 10px 30px rgba(37,99,235,.12);padding:16px}
+h1{margin:0;font-size:30px;letter-spacing:-.5px}.star{color:#2563eb;cursor:pointer;user-select:none}
+.sub{color:#4b6a9a;font-size:14px;margin:6px 0 0}.badge{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+input,select,textarea{width:100%;padding:12px;border:1px solid #bfd6f5;border-radius:12px;margin:6px 0;font-size:16px;background:#fff}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;background:#2563eb;color:#fff;font-size:15px}
+button.ghost{background:#eaf2ff;color:#1d4ed8}button:active{transform:scale(.98)}
+.row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.err{color:#b91c1c;font-size:14px;min-height:18px}.ok{color:#15803d;font-size:14px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,94vw);display:flex;gap:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid #cfe2fb;border-radius:18px;padding:6px;z-index:5}
+.tabs button{flex:1;background:transparent;color:#4b6a9a;padding:10px 4px;font-size:13px}.tabs button.on{background:#2563eb;color:#fff}
+.ad{display:flex;gap:10px;align-items:center;padding:10px;margin:10px 0}
+.ad img{width:120px;height:75px;object-fit:cover;border-radius:10px;background:#dbeafe;flex:none}
+.ad h3{margin:0;font-size:15px}.ad p{margin:3px 0;color:#4b6a9a;font-size:12px}.ad button{padding:8px 10px;font-size:12px}
+canvas{width:100%;border-radius:14px;background:#dbeafe;aspect-ratio:1080/675}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e2ecfb}
+small{color:#64748b}.pill{font-size:11px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:700}
+</style></head><body><div class="wrap">
+<header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
+<p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
+<p><span class="badge">Web version</span> <span class="pill">Demo data on this device — no real money yet</span></p>
+<div id="who" class="sub"></div></header>
+
+<section id="auth" class="glass" style="margin-top:14px">
+<h2 id="authTitle">Login</h2>
+<input id="username" placeholder="Username" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<select id="role" class="hidden"><option value="creator">Creator — share posters &amp; earn</option><option value="advertiser">Advertiser — run poster ads</option></select>
+<div class="err" id="authErr"></div>
+<button id="authBtn" style="width:100%">Login</button>
+<p class="sub" id="authSwitch">New here? <a href="#" id="switch">Create account</a></p>
+<small>Accounts are saved only on this device in the web version, until the backend is connected. Never use your Telegram or bank password here.</small>
+</section>
+
+<main id="app" class="hidden">
+<section id="tab-get" style="margin-top:14px"><div class="glass"><h2>Get Link</h2>
+<p class="sub">Pick a poster ad, get your share post, post it in Telegram. Earnings count only on verified clicks — no fake clicks.</p></div>
+<div id="ads"></div></section>
+
+<section id="tab-adv" class="hidden" style="margin-top:14px"><div class="glass">
+<h2>Advertiser</h2><p class="sub">Step 1 — Poster resizer. Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge.</p>
+<input type="file" id="posterFile" accept="image/*">
+<canvas id="posterCanvas" width="1080" height="675"></canvas>
+<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
+<h3>Create poster ad</h3>
+<input id="adTitle" placeholder="Ad title"><input id="adBrand" placeholder="Brand / channel name">
+<input id="adLink" placeholder="Redirect link (https://t.me/...)">
+<input id="adBudget" type="number" min="10" value="10" placeholder="Budget (TON, min 10)">
+<button id="createAd" style="width:100%">Submit ad for review</button>
+<div class="ok" id="advMsg"></div>
+<small>Ads go live only after admin verification. Budget is not charged in this web demo.</small>
+</div></section>
+
+<section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
+<h2>Diary</h2>
+<div class="stat"><span>Balance</span><b>0 TON</b></div>
+<div class="stat"><span>Verified clicks</span><b>0</b></div>
+<div class="stat"><span>Earned</span><b>0 TON</b></div>
+<h3>Deposit</h3>
+<input id="depAmt" type="number" min="1" placeholder="Amount (TON)">
+<button id="deposit" style="width:100%">Request deposit</button>
+<p class="sub">Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
+<h3>Recent activity</h3><div id="activity"><small>No activity yet.</small></div>
+<button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
+</div></section>
+</main>
+<p class="sub" style="text-align:center;margin-top:16px">Stargram · @StargramAdsBot · Admin is login-only (hidden entry), no admin registration.</p>
+</div>
+<nav class="tabs hidden" id="tabs">
+<button data-tab="get" class="on">Get Link</button><button data-tab="adv">Advertiser</button><button data-tab="diary">Diary</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('sg_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('sg_'+k,JSON.stringify(v))}};
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stargram:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let mode='login',user=store.get('session',null);
+const demoAds=[
+ {title:'Demo poster ad',brand:'Stargram Demo',rate:'0.01 TON / verified click',budget:'Demo',link:'https://t.me/StargramAdsBot',demo:true,img:''},
+ {title:'Your ad can be here',brand:'Advertisers welcome',rate:'0.01 TON / verified click',budget:'Min 10 TON',link:'https://t.me/StargramAdsBot',demo:true,img:''}];
+function posterSVG(t){return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#93c5fd"/></linearGradient></defs><rect width="1080" height="675" fill="url(#g)"/><text x="540" y="330" font-size="72" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle">★ Stargram</text><text x="540" y="410" font-size="40" font-family="sans-serif" fill="white" text-anchor="middle">${t}</text></svg>`)}
+function renderAds(){const ads=[...store.get('myads',[]),...demoAds];
+ $('ads').innerHTML=ads.map((a,i)=>`<div class="glass ad"><img src="${a.img||posterSVG(a.brand)}" alt=""><div style="flex:1;min-width:0"><h3>${a.title} ${a.demo?'<span class="pill">DEMO</span>':''}</h3><p>${a.brand} · ${a.rate}</p><p>Budget: ${a.budget} · Verified clicks only</p><button onclick="shareAd(${i})">Get Share Post</button></div></div>`).join('');
+ window._ads=ads}
+window.shareAd=async i=>{const a=window._ads[i];const ref=user?user.username:'guest';
+ const text=`${a.title}\n${a.link}${a.link.includes('?')?'&':'?'}ref=${encodeURIComponent(ref)}`;
+ try{await navigator.clipboard.writeText(text);alert('Share post copied. Paste it in Telegram with the poster.')}catch(e){prompt('Copy your share post:',text)}};
+function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
+ $('who').textContent=user?`Logged in as @${user.username} (${user.role})`:'';if(user){renderAds();renderActivity()}}
+$('switch').onclick=e=>{e.preventDefault();mode=mode==='login'?'register':'login';
+ $('authTitle').textContent=mode==='login'?'Login':'Create account';$('authBtn').textContent=mode==='login'?'Login':'Register';
+ $('role').classList.toggle('hidden',mode==='login');
+ $('authSwitch').innerHTML=mode==='login'?'New here? <a href="#" id="switch2">Create account</a>':'Already have account? <a href="#" id="switch2">Login</a>';
+ $('switch2').onclick=$('switch').onclick};
+$('authBtn').onclick=async()=>{const u=$('username').value.trim().toLowerCase().replace(/^@/,'');const p=$('password').value;
+ $('authErr').textContent='';
+ if(!/^[a-z][a-z0-9_]{2,19}$/.test(u))return $('authErr').textContent='Username: 3–20 letters/numbers/underscore, start with a letter.';
+ if(p.length<6)return $('authErr').textContent='Password must be at least 6 characters.';
+ const users=store.get('users',{});const h=await hash(u+':'+p);
+ if(mode==='register'){if(users[u])return $('authErr').textContent='Username already taken on this device.';
+  users[u]={pass:h,role:$('role').value};store.set('users',users)}
+ else{if(!users[u]||users[u].pass!==h)return $('authErr').textContent='Wrong username or password.'}
+ user={username:u,role:users[u].role};store.set('session',user);showApp()};
+$('logout').onclick=()=>{user=null;localStorage.removeItem('sg_session');showApp()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['get','adv','diary'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
+let posterData='';
+$('posterFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const c=$('posterCanvas');c.getContext('2d').drawImage(img,0,0,1080,675);
+  posterData=c.toDataURL('image/jpeg',.9);URL.revokeObjectURL(img.src)};
+ img.src=URL.createObjectURL(f)};
+$('downloadPoster').onclick=()=>{const a=document.createElement('a');a.download='stargram-poster-1080x675.jpg';
+ a.href=$('posterCanvas').toDataURL('image/jpeg',.92);a.click()};
+$('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value;
+ if(!t||!b||!/^https:\/\//.test(l))return $('advMsg').textContent='Fill title, brand and an https:// redirect link.';
+ if(bud<10)return $('advMsg').textContent='Minimum budget is 10 TON.';
+ const ads=store.get('myads',[]);ads.unshift({title:t,brand:b,rate:'0.01 TON / verified click',budget:bud+' TON (pending review)',link:l,img:posterData});
+ store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
+function renderActivity(){const a=store.get('activity',[]);
+ $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${x.label}</span><b>${x.status}</b></div>`).join(''):'<small>No activity yet.</small>'}
+$('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!(amt>0))return alert('Enter deposit amount.');
+ const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,status:'Pending'});store.set('activity',a);renderActivity();
+ alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
+let taps=0;$('logo').onclick=()=>{if(++taps>=5){taps=0;alert('Admin is login-only in the main Stargram app. No admin registration here.')}};
+showApp();
+</script></body></html>
