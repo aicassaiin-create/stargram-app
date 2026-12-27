@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stargram Admin</title>
+<meta name="description" content="Stargram Admin — owner / admin only.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#79c6f2 0,#a9ddf7 220px,#e2f4fe 60%,#f0faff 100%);color:#0a2e4a;min-height:100vh}
+.wrap{max-width:640px;margin:auto;padding:22px 14px 36px}
+h1{margin:6px 0 8px;font-size:34px;letter-spacing:-.6px;color:#0a2e4a;text-align:center}
+.owner{text-align:center;color:#38607f;font-size:16px;line-height:1.45;margin:0 auto 18px;max-width:520px}
+.card{background:rgba(242,250,255,.92);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.95);border-radius:30px;box-shadow:0 12px 30px rgba(70,150,210,.20);padding:20px;margin-bottom:16px}
+.toggle{display:flex;background:#fff;border-radius:999px;padding:4px;margin-bottom:18px}
+.toggle button{flex:1;border:0;background:transparent;color:#1479b8;font-size:16px;font-weight:700;padding:13px;border-radius:999px;cursor:pointer}
+.toggle button.active{background:linear-gradient(135deg,#1d9bf0,#2f8cff);color:#fff;box-shadow:0 6px 16px rgba(29,155,240,.35)}
+.toggle button:disabled{opacity:.45;cursor:not-allowed}
+.admin-count{text-align:center;color:#1479b8;font-weight:700;margin:0 0 14px}
+label{display:block;font-weight:700;margin:10px 0 0;color:#0a2e4a}
+input{width:100%;padding:15px 16px;border:1.5px solid #bfe0f2;border-radius:18px;margin:7px 0 6px;font-size:16px;background:#fff;color:#0a2e4a}
+input:focus{outline:2px solid #2f8cff;border-color:#2f8cff}
+.rules{color:#4d7191;font-size:14px;line-height:1.45;margin:2px 0 10px}
+.rules-box{background:rgba(255,255,255,.75);border-radius:18px;padding:14px 16px;color:#1479b8;font-weight:600;line-height:1.5;margin:12px 0}
+.btn{width:100%;border:0;border-radius:18px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#1d9bf0,#2f8cff);color:#fff;box-shadow:0 8px 20px rgba(29,155,240,.35);margin-top:8px}
+.btn:active{transform:scale(.99)}
+.small-btn{border:0;border-radius:12px;padding:9px 13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#1d9bf0,#2f8cff);color:#fff}
+.small-btn.ghost{background:#e3f3fd;color:#1479b8;box-shadow:none}
+.small-btn.danger{background:#ffe3e3;color:#b42318;box-shadow:none}
+.msg{display:none;border-radius:16px;padding:12px 14px;margin:12px 0;font-weight:600;line-height:1.4}
+.msg.err{display:block;background:#ffe3e3;color:#8a1f16}
+.msg.ok{display:block;background:#dcf7e3;color:#116b35}
+.hidden{display:none!important}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.topbar h1{text-align:left;font-size:28px;margin:0}
+.who{color:#38607f;font-size:14px;margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{background:rgba(242,250,255,.92);border:1px solid rgba(255,255,255,.95);border-radius:24px;box-shadow:0 10px 24px rgba(70,150,210,.16);padding:16px}
+.stat .label{color:#4d7191;font-size:14px;font-weight:600}
+.stat .value{font-size:30px;font-weight:800;margin:5px 0 3px}
+.stat .sub{color:#4d7191;font-size:13px;line-height:1.4}
+h2{font-size:22px;margin:22px 0 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.78);border-radius:18px;padding:14px;margin-bottom:10px}
+.row .main{min-width:0}
+.row .title{font-weight:800;overflow-wrap:anywhere}
+.row .meta{color:#4d7191;font-size:13px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;background:#fff3cd;color:#8a6100}
+.pill.live{background:#dcf7e3;color:#116b35}
+.pill.banned{background:#ffe3e3;color:#8a1f16}
+.empty{color:#4d7191;background:rgba(255,255,255,.7);border-radius:18px;padding:16px;line-height:1.5}
+.foot{text-align:center;color:#5b7d9c;font-size:13px;line-height:1.5;margin-top:18px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.stat .value{font-size:24px}.row{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ===== Auth ===== -->
+  <section id="authView">
+    <h1>Stargram Admin</h1>
+    <p class="owner">Owner / Admin only. This separate admin login is not part of the main Stargram app.</p>
+    <div class="card">
+      <div class="toggle" role="tablist">
+        <button type="button" id="tabLogin">Log in</button>
+        <button type="button" id="tabRegister" class="active">Register</button>
+      </div>
+      <p class="admin-count" id="adminCount">🛡️ Admin accounts: …</p>
+      <div class="msg" id="authMsg" role="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <label for="regName">Your name</label>
+        <input id="regName" autocomplete="name" placeholder="Your name">
+        <label for="regUsername">Admin username</label>
+        <input id="regUsername" autocomplete="username" placeholder="Admin username">
+        <p class="rules">3–20 characters · start with a letter · letters, numbers, underscore only · no spaces · one account per username</p>
+        <label for="regPassword">Admin password</label>
+        <input id="regPassword" type="password" autocomplete="new-password" placeholder="Admin password">
+        <p class="rules">At least 8 characters · must contain a letter and a number</p>
+        <div class="rules-box">Username rules: 3–20 characters, start with a letter, letters / numbers / underscore only, no spaces.</div>
+        <button class="btn" type="submit" id="registerBtn">Register admin account</button>
+      </form>
+
+      <form id="loginForm" class="hidden" novalidate>
+        <label for="loginUsername">Admin username</label>
+        <input id="loginUsername" autocomplete="username" placeholder="Admin username">
+        <label for="loginPassword">Admin password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Admin password">
+        <button class="btn" type="submit" id="loginBtn">Log in</button>
+      </form>
+    </div>
+    <p class="foot">Stargram Admin · Maximum 2 admin accounts.<br>After setup, this page is login-only.</p>
+  </section>
+
+  <!-- ===== Panel ===== -->
+  <section id="panelView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>Admin panel 🛡️</h1>
+        <div class="who" id="whoAmI"></div>
+      </div>
+      <button type="button" class="small-btn ghost" id="logoutBtn">Log out</button>
+    </div>
+    <div class="msg" id="panelMsg" role="alert"></div>
+
+    <div class="grid">
+      <div class="stat"><div class="label">Users</div><div class="value" id="statUsers">0</div><div class="sub" id="statUsersSub"></div></div>
+      <div class="stat"><div class="label">Campaigns</div><div class="value" id="statCampaigns">0</div><div class="sub" id="statCampaignsSub"></div></div>
+      <div class="stat"><div class="label">Gross spend</div><div class="value" id="statGross">$0.00</div><div class="sub" id="statGrossSub"></div></div>
+      <div class="stat"><div class="label">Platform + affiliate</div><div class="value" id="statPlatform">$0.00</div><div class="sub">20% platform · 10% affiliate</div></div>
+    </div>
+
+    <h2 id="queueTitle">Ad verification queue (0)</h2>
+    <div id="queueList"></div>
+
+    <h2>Deposit verification</h2>
+    <div id="depositList"></div>
+
+    <h2>Users</h2>
+    <div id="userList"></div>
+
+    <h2>All advertiser insights</h2>
+    <div id="insightList"></div>
+
+    <p class="foot">Stargram Admin · Data is saved on this device until the backend is connected.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+var LS_ADMINS = "stargram_admin_accounts_v1";
+var LS_DATA = "stargram_admin_data_v1";
+var SS_SESSION = "stargram_admin_session_v1";
+var MAX_ADMINS = 2;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ return "$" + Number(n || 0).toFixed(2); }
+
+function loadAdmins(){
+  try { var a = JSON.parse(localStorage.getItem(LS_ADMINS) || "[]"); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function saveAdmins(a){ localStorage.setItem(LS_ADMINS, JSON.stringify(a)); }
+
+function seedData(){
+  return {
+    users: [
+      { id:"u1", username:"creator_one", role:"creator", banned:false, balanceTon:12.5 },
+      { id:"u2", username:"shop_owner", role:"advertiser", banned:false, balanceTon:45 },
+      { id:"u3", username:"poster_pro", role:"creator", banned:false, balanceTon:3.2 }
+    ],
+    campaigns: [
+      { id:"c1", title:"Festive Fashion Sale", advertiser:"shop_owner", budgetTon:45, spentUsd:0, verifiedClicks:0, status:"pending" },
+      { id:"c2", title:"Learn Skills. Get Certified!", advertiser:"shop_owner", budgetTon:30, spentUsd:0, verifiedClicks:0, status:"pending" },
+      { id:"c3", title:"Share Stargram — 20% commission", advertiser:"Stargram", budgetTon:100, spentUsd:0, verifiedClicks:0, status:"live" }
+    ],
+    deposits: [
+      { id:"d1", username:"shop_owner", amountTon:20, status:"pending", created:"Today" },
+      { id:"d2", username:"creator_one", amountTon:10, status:"pending", created:"Today" }
+    ]
+  };
+}
+function loadData(){
+  try {
+    var d = JSON.parse(localStorage.getItem(LS_DATA) || "null");
+    if (d && Array.isArray(d.users) && Array.isArray(d.campaigns) && Array.isArray(d.deposits)) return d;
+  } catch(e){}
+  var seeded = seedData();
+  localStorage.setItem(LS_DATA, JSON.stringify(seeded));
+  return seeded;
+}
+function saveData(d){ localStorage.setItem(LS_DATA, JSON.stringify(d)); }
+
+/* Password hashing: salted SHA-256. Plain passwords are never stored. */
+function randomSalt(){
+  var bytes = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.prototype.map.call(bytes, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+}
+function hashPassword(password, salt){
+  var text = salt + ":" + password;
+  if (window.crypto && crypto.subtle && window.TextEncoder) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  // Fallback only where Web Crypto is unavailable (still never plain text).
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var i = 0; i < text.length; i++) {
+    h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + text.charCodeAt(i), 0x85ebca6b) >>> 0;
+  }
+  return Promise.resolve("fallback-" + h1.toString(16) + "-" + h2.toString(16));
+}
+
+function showMsg(id, text, ok){
+  var el = $(id);
+  el.textContent = text || "";
+  el.className = "msg" + (text ? (ok ? " ok" : " err") : "");
+}
+
+var mode = "register";
+function setMode(next){
+  var admins = loadAdmins();
+  if (admins.length >= MAX_ADMINS) next = "login"; // login-only after setup
+  mode = next;
+  $("tabLogin").classList.toggle("active", mode === "login");
+  $("tabRegister").classList.toggle("active", mode === "register");
+  $("loginForm").classList.toggle("hidden", mode !== "login");
+  $("registerForm").classList.toggle("hidden", mode !== "register");
+  $("adminCount").textContent = "🛡️ Admin accounts: " + admins.length + " / " + MAX_ADMINS +
+    (admins.length >= MAX_ADMINS ? " · Setup complete — log in only" : "");
+  $("tabRegister").disabled = admins.length >= MAX_ADMINS;
+  showMsg("authMsg", "");
+}
+$("tabLogin").addEventListener("click", function(){ setMode("login"); });
+$("tabRegister").addEventListener("click", function(){ setMode("register"); });
+
+function validUsername(u){ return /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(u); }
+function validPassword(p){ return p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p); }
+
+$("registerForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var name = $("regName").value.trim();
+  var username = $("regUsername").value.trim();
+  var password = $("regPassword").value;
+  var admins = loadAdmins();
+  if (admins.length >= MAX_ADMINS) { setMode("login"); showMsg("authMsg", "Admin setup is complete. Please log in."); return; }
+  if (!name) { showMsg("authMsg", "Please enter your name."); return; }
+  if (!validUsername(username)) { showMsg("authMsg", "Username must be 3–20 characters, start with a letter, and use letters, numbers or underscore only."); return; }
+  if (admins.some(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })) {
+    showMsg("authMsg", "That admin username is already taken. One account per username."); return;
+  }
+  if (!validPassword(password)) { showMsg("authMsg", "Password must be at least 8 characters and contain a letter and a number."); return; }
+  var salt = randomSalt();
+  hashPassword(password, salt).then(function(hash){
+    admins = loadAdmins();
+    if (admins.length >= MAX_ADMINS) { setMode("login"); showMsg("authMsg", "Admin setup is complete. Please log in."); return; }
+    admins.push({ name:name, username:username, salt:salt, passwordHash:hash, createdAt:new Date().toISOString() });
+    saveAdmins(admins);
+    $("regPassword").value = "";
+    startSession(username);
+  });
+});
+
+$("loginForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var username = $("loginUsername").value.trim();
+  var password = $("loginPassword").value;
+  var admin = loadAdmins().filter(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })[0];
+  if (!admin) { showMsg("authMsg", "Admin account not found. Check the username."); return; }
+  hashPassword(password, admin.salt).then(function(hash){
+    if (hash !== admin.passwordHash) { showMsg("authMsg", "Wrong password. Please try again."); return; }
+    $("loginPassword").value = "";
+    startSession(admin.username);
+  });
+});
+
+function startSession(username){
+  try { sessionStorage.setItem(SS_SESSION, username); } catch(e){}
+  showPanel(username);
+}
+$("logoutBtn").addEventListener("click", function(){
+  try { sessionStorage.removeItem(SS_SESSION); } catch(e){}
+  $("panelView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  setMode("login");
+});
+
+function showPanel(username){
+  var admin = loadAdmins().filter(function(a){ return a.username === username; })[0];
+  $("whoAmI").textContent = admin ? ("Logged in as " + admin.name + " (@" + admin.username + ")") : ("Logged in as @" + username);
+  $("authView").classList.add("hidden");
+  $("panelView").classList.remove("hidden");
+  showMsg("panelMsg", "");
+  renderPanel();
+}
+
+function renderPanel(){
+  var data = loadData();
+  var advertisers = data.users.filter(function(u){ return u.role === "advertiser"; }).length;
+  var creators = data.users.filter(function(u){ return u.role === "creator"; }).length;
+  var pendingAds = data.campaigns.filter(function(c){ return c.status === "pending"; });
+  var gross = data.campaigns.reduce(function(sum, c){ return sum + Number(c.spentUsd || 0); }, 0);
+
+  $("statUsers").textContent = data.users.length;
+  $("statUsersSub").textContent = advertisers + " advertisers · " + creators + " creators";
+  $("statCampaigns").textContent = data.campaigns.length;
+  $("statCampaignsSub").textContent = pendingAds.length + " waiting verification";
+  $("statGross").textContent = money(gross);
+  $("statGrossSub").textContent = "Creators " + money(gross * 0.70) + " (70%)";
+  $("statPlatform").textContent = money(gross * 0.30);
+
+  $("queueTitle").textContent = "Ad verification queue (" + pendingAds.length + ")";
+  $("queueList").innerHTML = pendingAds.length ? pendingAds.map(function(c){
+    return '<div class="row"><div class="main"><div class="title">' + esc(c.title) + '</div>' +
+      '<div class="meta">by @' + esc(c.advertiser) + ' · Budget ' + esc(c.budgetTon) + ' TON · <span class="pill">Pending</span></div></div>' +
+      '<div class="actions"><button type="button" class="small-btn" data-action="approve-ad" data-id="' + esc(c.id) + '">Approve</button>' +
+      '<button type="button" class="small-btn danger" data-action="reject-ad" data-id="' + esc(c.id) + '">Reject</button></div></div>';
+  }).join("") : '<div class="empty">Queue is clear. New ads appear here for approval before going live.</div>';
+
+  var pendingDeposits = data.deposits.filter(function(d){ return d.status === "pending"; });
+  $("depositList").innerHTML = pendingDeposits.length ? pendingDeposits.map(function(d){
+    return '<div class="row"><div class="main"><div class="title">+' + esc(d.amountTon) + ' TON deposit</div>' +
+      '<div class="meta">@' + esc(d.username) + ' · ' + esc(d.created) + ' · <span class="pill">Pending</span></div></div>' +
+      '<div class="actions"><button type="button" class="small-btn" data-action="verify-deposit" data-id="' + esc(d.id) + '">Verify &amp; add to balance</button>' +
+      '<button type="button" class="small-btn danger" data-action="reject-deposit" data-id="' + esc(d.id) + '">Reject</button></div></div>';
+  }).join("") : '<div class="empty">No pending deposits. New deposits appear here for verification before balance is added.</div>';
+
+  $("userList").innerHTML = data.users.length ? data.users.map(function(u){
+    return '<div class="row"><div class="main"><div class="title">@' + esc(u.username) + '</div>' +
+      '<div class="meta">' + esc(u.role) + ' · Balance ' + esc(u.balanceTon) + ' TON' +
+      (u.banned ? ' · <span class="pill banned">Banned</span>' : '') + '</div></div>' +
+      '<div class="actions">' +
+      (u.banned
+        ? '<button type="button" class="small-btn ghost" data-action="unban-user" data-id="' + esc(u.id) + '">Unban</button>'
+        : '<button type="button" class="small-btn ghost" data-action="ban-user" data-id="' + esc(u.id) + '">Ban</button>') +
+      '<button type="button" class="small-btn danger" data-action="delete-user" data-id="' + esc(u.id) + '">Delete</button></div></div>';
+  }).join("") : '<div class="empty">No users yet.</div>';
+
+  $("insightList").innerHTML = data.campaigns.length ? data.campaigns.map(function(c){
+    var badge = c.status === "live" ? '<span class="pill live">Live</span>'
+      : c.status === "rejected" ? '<span class="pill banned">Rejected</span>'
+      : '<span class="pill">Pending</span>';
+    return '<div class="row"><div class="main"><div class="title">' + esc(c.title) + '</div>' +
+      '<div class="meta">by @' + esc(c.advertiser) + ' · Budget ' + esc(c.budgetTon) + ' TON · Verified clicks ' +
+      esc(c.verifiedClicks) + ' · Spend ' + money(c.spentUsd) + '</div></div>' +
+      '<div class="actions">' + badge + '</div></div>';
+  }).join("") : '<div class="empty">No campaigns yet.</div>';
+}
+
+document.addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!btn) return;
+  var action = btn.getAttribute("data-action");
+  var id = btn.getAttribute("data-id");
+  var data = loadData();
+  var note = "";
+
+  if (action === "approve-ad" || action === "reject-ad") {
+    data.campaigns.forEach(function(c){
+      if (c.id === id) { c.status = action === "approve-ad" ? "live" : "rejected"; note = c.title + (action === "approve-ad" ? " approved and live." : " rejected."); }
+    });
+  } else if (action === "verify-deposit" || action === "reject-deposit") {
+    data.deposits.forEach(function(d){
+      if (d.id === id && d.status === "pending") {
+        d.status = action === "verify-deposit" ? "verified" : "rejected";
+        if (action === "verify-deposit") {
+          data.users.forEach(function(u){ if (u.username === d.username) u.balanceTon = Math.round((Number(u.balanceTon) + Number(d.amountTon)) * 100) / 100; });
+          note = "Deposit verified. " + d.amountTon + " TON added to @" + d.username + ".";
+        } else {
+          note = "Deposit rejected. No balance added.";
+        }
+      }
+    });
+  } else if (action === "ban-user" || action === "unban-user") {
+    data.users.forEach(function(u){
+      if (u.id === id) { u.banned = action === "ban-user"; note = "@" + u.username + (u.banned ? " banned." : " unbanned."); }
+    });
+  } else if (action === "delete-user") {
+    var removed = data.users.filter(function(u){ return u.id === id; })[0];
+    data.users = data.users.filter(function(u){ return u.id !== id; });
+    note = removed ? ("@" + removed.username + " deleted.") : "User deleted.";
+  } else {
+    return;
+  }
+  saveData(data);
+  renderPanel();
+  showMsg("panelMsg", note, true);
+});
+
+/* Init */
+(function init(){
+  loadData();
+  var session = null;
+  try { session = sessionStorage.getItem(SS_SESSION); } catch(e){}
+  var admins = loadAdmins();
+  if (session && admins.some(function(a){ return a.username === session; })) {
+    showPanel(session);
+  } else {
+    setMode(admins.length ? "login" : "register");
+  }
+})();
+</script>
+</body>
+</html>
