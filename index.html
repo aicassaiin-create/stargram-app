@@ -4,7 +4,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#7ec8f2 0,#a8dcf7 180px,#dff3fe 55%,#eef9ff 100%);color:#0a2e4a;min-height:100vh}
-.wrap{max-width:520px;margin:auto;padding:16px 14px 92px}
+.wrap{max-width:520px;margin:auto;padding:16px 14px 24px}
 .glass{background:rgba(240,250,255,.88);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:0 10px 28px rgba(70,150,210,.18);padding:20px}
 header.glass{background:rgba(235,248,255,.75);color:#0a2e4a}
 header .sub{color:#5b7d9c}header .star{color:#1d9bf0;background:rgba(255,255,255,.65);border-radius:12px;padding:2px 10px;display:inline-block}
@@ -17,7 +17,7 @@ input,select,textarea{width:100%;padding:15px 16px;border:1.5px solid #bfe0f2;bo
 button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#1d6fe0,#2f8cff);color:#fff;font-size:15px;box-shadow:0 6px 16px rgba(29,111,224,.28)}
 button.ghost{background:#eaf2ff;color:#1d4ed8}button:active{transform:scale(.98)}
 .row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.err{color:#b91c1c;font-size:14px;min-height:18px}.ok{color:#15803d;font-size:14px}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,94vw);display:flex;gap:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid #cfe2fb;border-radius:18px;padding:6px;z-index:5}
+.tabs{position:sticky;top:8px;width:100%;margin-top:14px;display:flex;gap:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid #cfe2fb;border-radius:18px;padding:6px;z-index:5}
 .tabs button{flex:1;background:transparent;color:#4b6a9a;padding:10px 4px;font-size:13px}.tabs button.on{background:linear-gradient(135deg,#1d6fe0,#2f8cff);color:#fff;box-shadow:0 6px 16px rgba(29,111,224,.30)}
 .ad{display:flex;gap:10px;align-items:center;padding:10px;margin:10px 0}
 .ad img{width:120px;height:75px;object-fit:cover;border-radius:10px;background:#dbeafe;flex:none}
@@ -28,42 +28,59 @@ small{color:#64748b}.pill{font-size:11px;background:#fef3c7;color:#92400e;paddin
 
 .stats{display:flex;gap:12px;margin:14px 0}.statcard{flex:1;background:rgba(240,250,255,.9);border:1px solid rgba(255,255,255,.95);border-radius:26px;padding:18px;box-shadow:0 8px 22px rgba(70,150,210,.15)}
 .statcard .k{color:#5b7d9c;font-weight:600}.statcard .v{font-size:34px;font-weight:800;color:#0a2e4a;margin:6px 0}.statcard .s{color:#5b7d9c}
-.postercard{background:#fff;border-radius:30px;padding:16px;margin:16px 0;box-shadow:0 10px 28px rgba(70,150,210,.16)}
-.posterart{background:linear-gradient(135deg,#1d9bf0,#1593dd);border-radius:24px;padding:26px 22px;min-height:190px;color:#fff}
+.postercard{display:block;width:100%;background:#fff;border-radius:22px;padding:12px;margin:10px 0;box-shadow:0 10px 28px rgba(70,150,210,.16)}
+.posterart{background:linear-gradient(135deg,#1d9bf0,#1593dd);border-radius:16px;padding:14px 16px;min-height:0;color:#fff}
 .posterart img{width:100%;border-radius:16px;display:block}
-.posterart h3{color:#fff;font-size:30px;line-height:1.15;margin:0 0 22px}
-.pillbtn{display:inline-block;background:#fff;color:#0f5e8c;font-weight:800;border-radius:999px;padding:13px 24px}
-.postertitle{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:16px}
-.postertitle h3{margin:0;font-size:20px}.rate{color:#1593dd;font-weight:800;font-size:19px;white-space:nowrap}
+.posterart h3{color:#fff;font-size:19px;line-height:1.2;margin:0 0 10px}
+.pillbtn{display:inline-block;background:#fff;color:#0f5e8c;font-weight:800;border-radius:999px;padding:7px 16px;font-size:14px}
+.postertitle{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:10px}
+.postertitle h3{margin:0;font-size:16px}.rate{color:#1593dd;font-weight:800;font-size:15px;white-space:nowrap}
 .byline{color:#1593dd;margin:6px 0 12px}
 .demobadge{display:inline-block;background:#0a2e4a;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
-.meta{display:flex;justify-content:space-between;gap:8px;margin:16px 0 10px;color:#0a2e4a;flex-wrap:wrap}
+.meta{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:13px;color:#0a2e4a;flex-wrap:wrap}
 .livedot{color:#22c55e;font-size:20px;line-height:1}
 .rules{color:#5b7d9c}.insights{color:#0a2e4a;font-weight:600}
 button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shadow:none;border-radius:999px;padding:12px 22px}
+
+#auth{background:rgba(248,253,255,.96);border-radius:34px;padding:22px}
+.pilltoggle{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:inset 0 0 0 1px #e3f2fb;margin-bottom:18px}
+.pilltoggle button{flex:1;background:transparent;color:#1479b8;box-shadow:none;border-radius:999px;padding:14px;font-size:17px}
+.pilltoggle button.on{background:linear-gradient(135deg,#1d9bf0,#1593dd);color:#fff}
+#auth label.fl{font-size:16px;margin:14px 0 2px}
+#auth input,#auth select{border-radius:20px;padding:17px 18px;margin:6px 0 8px}
+.helper{color:#3d6a8c;font-size:14px;line-height:1.45;margin:2px 0 6px}
+.rulesbox{background:#fff;border-radius:20px;padding:16px;color:#1479b8;font-weight:600;line-height:1.5;margin:14px 0}
+#authBtn{border-radius:999px;padding:16px;font-size:17px;background:linear-gradient(135deg,#1d9bf0,#1593dd)}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="pill">Demo data on this device — no real money yet</span></p>
+<p><span class="badge">Web version</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
-<h2 id="authTitle">Login</h2>
-<input id="username" placeholder="Username" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<div class="pilltoggle"><button id="tabLogin" class="on" type="button">Log in</button><button id="tabRegister" type="button">Register</button></div>
+<h2 id="authTitle" class="hidden">Log in</h2>
+<label class="fl">Username<input id="username" placeholder="Username" autocomplete="username"></label>
+<p class="helper">3–20 characters · start with a letter · letters, numbers, underscore only · no spaces · one account per username</p>
+<label class="fl">Password<input id="password" type="password" placeholder="Password" autocomplete="current-password"></label>
+<p class="helper">At least 6 characters</p>
 <select id="role" class="hidden"><option value="creator">Creator — share posters &amp; earn</option><option value="advertiser">Advertiser — run poster ads</option></select>
+<div class="rulesbox">Username rules: 3–20 characters, start with a letter, letters / numbers / underscore only, no spaces.</div>
 <div class="err" id="authErr"></div>
-<button id="authBtn" style="width:100%">Login</button>
-<button id="testBtn" class="ghost" style="width:100%;margin-top:8px">Use test account (100 Demo TON)</button>
-<p class="sub">Test login: username <b>1234</b> · password <b>1234</b></p>
-<p class="sub">Test account is labelled <b>TEST</b>. Demo TON is test-only, cannot withdraw, and is excluded from reserve / Proof of Reserve.</p>
-<p class="sub" id="authSwitch">New here? <a href="#" id="switch">Create account</a></p>
-<small>Accounts are saved only on this device in the web version, until the backend is connected. Never use your Telegram or bank password here.</small>
+<button id="authBtn" style="width:100%">Log in</button>
 </section>
 
 <main id="app" class="hidden">
+<nav class="tabs hidden" id="tabs">
+<button data-tab="get" class="on">Get Link</button><button data-tab="adv">Advertiser</button><button data-tab="diary">Diary</button>
+</nav>
+
 <section id="tab-get" style="margin-top:14px"><div class="glass"><h2>Get Link</h2>
 <p class="sub">Pick a poster ad, get your share post, post it in Telegram. Earnings count only on verified clicks — no fake clicks.</p></div>
+<div class="postercard" id="pinned"><span class="demobadge">📌 Pinned</span>
+<div class="posterart" style="margin-top:8px"><h3>Share Stargram and get 20% commission</h3><span class="pillbtn">Share Now &nbsp;→</span></div>
+<p class="byline">Share Stargram with your link. Earn 20% commission.</p>
+<button style="width:100%" onclick="sharePinned()">Get My Link</button></div>
 <div id="ads"></div></section>
 
 <section id="tab-adv" class="hidden" style="margin-top:14px">
@@ -99,7 +116,10 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 
 <section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
 <h2>Diary</h2>
-<div class="stat"><span>Balance</span><b id="bal">0 TON</b></div>
+<div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
+<div class="statcard"><div class="k">Pending</div><div class="v" id="ledPend" style="font-size:24px">0 TON</div></div></div>
 <div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
 <div class="stat"><span>Verified clicks</span><b>0</b></div>
 <div class="stat"><span>Earned</span><b>0 TON</b></div>
@@ -115,15 +135,12 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <button id="withdraw" style="width:100%">Request withdrawal</button>
 <div class="err" id="wdMsg"></div>
 <p class="sub">Withdrawal stays <b>Pending</b> in recent activity. Balance is unchanged until admin verifies and pays — never automatically. Demo TON cannot withdraw.</p>
-<h3>Recent activity</h3><div id="activity"><small>No activity yet.</small></div>
+<h3>Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
 <button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
 </div></section>
 </main>
-<p class="sub" style="text-align:center;margin-top:16px">Stargram · @StargramAdsBot · Admin is login-only (hidden entry), no admin registration.</p>
+<p class="sub" style="text-align:center;margin-top:16px">Stargram · @StargramAdsBot</p>
 </div>
-<nav class="tabs hidden" id="tabs">
-<button data-tab="get" class="on">Get Link</button><button data-tab="adv">Advertiser</button><button data-tab="diary">Diary</button>
-</nav>
 <script>
 const $=id=>document.getElementById(id);
 try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
@@ -132,7 +149,8 @@ async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 let mode='login',user=store.get('session',null);
 const demoAds=[
  {title:'Online Course Admission',headline:'Learn Skills. Get Certified!',button:'Enroll Now',brand:'LearnPro Adviser',byline:'by LearnPro Adviser · learnpro/...',rate:'₹40/click',budgetLeft:'₹4,000',link:'https://t.me/StargramAdsBot',demo:true,img:''},
- {title:'Festive Fashion Sale',headline:'Festive Sale — Up To 50% Off!',button:'Shop Now',brand:'Festive Store',byline:'by Festive Store · festive/...',rate:'₹40/click',budgetLeft:'₹4,000',link:'https://t.me/StargramAdsBot',demo:true,img:''}];
+ {title:'Festive Fashion Sale',headline:'Festive Sale — Up To 50% Off!',button:'Shop Now',brand:'Festive Store',byline:'by Festive Store · festive/...',rate:'₹40/click',budgetLeft:'₹4,000',link:'https://t.me/StargramAdsBot',demo:true,img:''},
+ {title:'Beauty Combo Offer',headline:'GlowKit 7-in-1 — Special Offer!',button:'Shop Now',brand:'GlowKit',byline:'by GlowKit',rate:'₹40/click',budgetLeft:'₹4,000',link:'https://t.me/StargramAdsBot',demo:true,img:''}];
 function posterSVG(t){return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#93c5fd"/></linearGradient></defs><rect width="1080" height="675" fill="url(#g)"/><text x="540" y="330" font-size="72" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle">★ Stargram</text><text x="540" y="410" font-size="40" font-family="sans-serif" fill="white" text-anchor="middle">${t}</text></svg>`)}
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDT=v=>v?new Date(v).toLocaleString():'';
@@ -146,7 +164,7 @@ function renderAds(){const ads=[...store.get('myads',[]),...demoAds];
   ${a.start?`<p class="rules">Schedule: ${esc(fmtDT(a.start))} → ${esc(fmtDT(a.end))} · Pending review</p>`:''}
   <p class="rules">Rules: Share the poster unchanged. Redirect link must stay.</p>
   <p class="insights">Insights: 0 verified clicks · 0 verified shares · sharer payouts ₹0</p>
-  <div class="row"><button onclick="shareAd(${i})">Get Share Post</button><button class="outline" onclick="pauseAd(${i},this)">Pause poster</button></div>
+  <div class="row"><button onclick="shareAd(${i})">Get My Link</button><button class="outline" onclick="pauseAd(${i},this)">Pause poster</button></div>
  </div>`).join('');
  window._ads=ads}
 window.pauseAd=(i,btn)=>{const live=$('live-'+i);const paused=btn.textContent.trim()==='Pause poster';
@@ -155,17 +173,22 @@ window.pauseAd=(i,btn)=>{const live=$('live-'+i);const paused=btn.textContent.tr
 window.shareAd=async i=>{const a=window._ads[i];const ref=user?user.username:'guest';
  const text=`${a.title}\n${a.link}${a.link.includes('?')?'&':'?'}ref=${encodeURIComponent(ref)}`;
  try{await navigator.clipboard.writeText(text);alert('Share post copied. Paste it in Telegram with the poster.')}catch(e){prompt('Copy your share post:',text)}};
+window.sharePinned=async()=>{const ref=user?user.username:'guest';
+ const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
+ try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
  $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}`:'';
  if(user){$('bal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
 function realBalance(){return user?+store.get('balance_'+user.username,0)||0:0}
-function switchAuth(e){e.preventDefault();mode=mode==='login'?'register':'login';
- $('authTitle').textContent=mode==='login'?'Login':'Create account';$('authBtn').textContent=mode==='login'?'Login':'Register';
- $('role').classList.toggle('hidden',mode==='login');
- $('authSwitch').innerHTML=mode==='login'?'New here? <a href="#" id="switch2">Create account</a>':'Already have account? <a href="#" id="switch2">Login</a>';
- $('switch2').onclick=switchAuth}
-$('switch').onclick=switchAuth;
-$('testBtn').onclick=()=>{user={username:'1234',role:'creator',test:true};store.set('session',user);showApp()};
+function setMode(m){mode=m;
+ $('authTitle').textContent=m==='login'?'Log in':'Register';
+ $('authBtn').textContent=m==='login'?'Log in':'Register';
+ $('tabLogin').classList.toggle('on',m==='login');
+ $('tabRegister').classList.toggle('on',m==='register');
+ $('role').classList.toggle('hidden',m==='login')}
+function switchAuth(e){if(e&&e.preventDefault)e.preventDefault();setMode(mode==='login'?'register':'login')}
+$('tabLogin').onclick=()=>setMode('login');
+$('tabRegister').onclick=()=>setMode('register');
 $('authBtn').onclick=async()=>{const u=$('username').value.trim().toLowerCase().replace(/^@/,'');const p=$('password').value;
  $('authErr').textContent='';
  if(mode==='login'&&u==='1234'&&p==='1234'){user={username:'1234',role:'creator',test:true};store.set('session',user);showApp();return}
@@ -176,7 +199,7 @@ $('authBtn').onclick=async()=>{const u=$('username').value.trim().toLowerCase().
   users[u]={pass:h,role:$('role').value};store.set('users',users)}
  else{if(!users[u]||users[u].pass!==h)return $('authErr').textContent='Wrong username or password.'}
  user={username:u,role:users[u].role};store.set('session',user);showApp()};
-$('logout').onclick=()=>{user=null;localStorage.removeItem('sg_session');if(mode!=='login')switchAuth({preventDefault(){}});showApp()};
+$('logout').onclick=()=>{user=null;localStorage.removeItem('sg_session');setMode('login');showApp()};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  ['get','adv','diary'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
@@ -214,10 +237,19 @@ $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').valu
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
  const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,subtext:sub,rate:'0.01 TON/click',budget:bud+' TON',budgetLeft:bud+' TON',link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
-function renderActivity(){const a=store.get('activity',[]);
- $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}</span><b>${esc(x.status)}</b></div>`).join(''):'<small>No activity yet.</small>'}
+function renderActivity(){let a=store.get('activity',[]);
+ if(user&&user.test&&!a.some(x=>x.demoSeed))a=[...a,{label:'Demo TON (TEST ONLY)',amount:100,dir:'in',status:'Verified',demoSeed:true}];
+ const amt=x=>+(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0;
+ const dir=x=>x.dir||(/withdraw/i.test(x.label)?'out':'in');
+ const inn=a.filter(x=>dir(x)==='in'&&x.status==='Verified').reduce((t,x)=>t+amt(x),0);
+ const out=a.filter(x=>dir(x)==='out'&&x.status==='Verified').reduce((t,x)=>t+amt(x),0);
+ const pend=a.filter(x=>x.status==='Pending').reduce((t,x)=>t+amt(x),0);
+ if($('ledIn'))$('ledIn').textContent='+'+inn+' TON';
+ if($('ledOut'))$('ledOut').textContent='-'+out+' TON';
+ if($('ledPend'))$('ledPend').textContent=pend+' TON';
+ $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>'}
 $('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!(amt>0))return alert('Enter deposit amount.');
- const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,status:'Pending'});store.set('activity',a);renderActivity();
+ const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
  alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
 $('wdAmt').oninput=()=>{const amt=+$('wdAmt').value;$('wdFee').textContent=amt>0?`Fee 5% = ${(amt*.05).toFixed(2)} TON · You receive ${(amt*.95).toFixed(2)} TON · Minimum 10 TON.`:'Withdrawal fee 5%. Minimum 10 TON.'};
 $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.trim();$('wdMsg').textContent='';
@@ -225,8 +257,7 @@ $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.tri
  if(!(amt>=10))return $('wdMsg').textContent='Minimum withdrawal is 10 TON.';
  if(!w)return $('wdMsg').textContent='Enter your TON wallet address.';
  if(amt>realBalance())return $('wdMsg').textContent='Insufficient real balance. Demo/pending amounts cannot withdraw.';
- const a=store.get('activity',[]);a.unshift({label:`Withdrawal ${amt} TON (fee ${(amt*.05).toFixed(2)}, receive ${(amt*.95).toFixed(2)})`,status:'Pending'});store.set('activity',a);renderActivity();
+ const a=store.get('activity',[]);a.unshift({label:`Withdrawal ${amt} TON (fee ${(amt*.05).toFixed(2)}, receive ${(amt*.95).toFixed(2)})`,amount:amt,dir:'out',status:'Pending'});store.set('activity',a);renderActivity();
  $('wdMsg').style.color='#15803d';$('wdMsg').textContent='Withdrawal request saved as Pending. Balance unchanged until admin verifies and pays.'};
-let taps=0;$('logo').onclick=()=>{if(++taps>=5){taps=0;alert('Admin is login-only in the main Stargram app. No admin registration here.')}};
 showApp();
 </script></body></html>
