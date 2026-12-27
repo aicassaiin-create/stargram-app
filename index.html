@@ -68,6 +68,7 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="rulesbox">Username rules: 3–20 characters, start with a letter, letters / numbers / underscore only, no spaces.</div>
 <div class="err" id="authErr"></div>
 <button id="authBtn" style="width:100%">Log in</button>
+<div class="rulesbox" id="testLoginBox" style="text-align:center">Test login: username <b>1234</b> · password <b>1234</b><br><button type="button" class="ghost" id="useTestLogin" style="margin-top:10px">Use test login</button></div>
 </section>
 
 <main id="app" class="hidden">
@@ -189,6 +190,7 @@ function setMode(m){mode=m;
 function switchAuth(e){if(e&&e.preventDefault)e.preventDefault();setMode(mode==='login'?'register':'login')}
 $('tabLogin').onclick=()=>setMode('login');
 $('tabRegister').onclick=()=>setMode('register');
+$('useTestLogin').onclick=()=>{setMode('login');$('username').value='1234';$('password').value='1234';$('authBtn').click()};
 $('authBtn').onclick=async()=>{const u=$('username').value.trim().toLowerCase().replace(/^@/,'');const p=$('password').value;
  $('authErr').textContent='';
  if(mode==='login'&&u==='1234'&&p==='1234'){user={username:'1234',role:'creator',test:true};store.set('session',user);showApp();return}
