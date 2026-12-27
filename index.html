@@ -52,6 +52,11 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 .helper{color:#3d6a8c;font-size:14px;line-height:1.45;margin:2px 0 6px}
 .rulesbox{background:#fff;border-radius:20px;padding:16px;color:#1479b8;font-weight:600;line-height:1.5;margin:14px 0}
 #authBtn{border-radius:999px;padding:16px;font-size:17px;background:linear-gradient(135deg,#1d9bf0,#1593dd)}
+
+/* Screen lock: page text/images are not editable or selectable; form fields stay usable. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
@@ -62,16 +67,8 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="pilltoggle"><button id="tabLogin" class="on" type="button">Log in</button><button id="tabRegister" type="button">Register</button></div>
 <h2 id="authTitle" class="hidden">Log in</h2>
 <label class="fl">Username<input id="username" placeholder="Username" autocomplete="username"></label>
-<p class="helper">3–20 characters · start with a letter · letters, numbers, underscore only · no spaces · one account per username</p>
 <label class="fl">Password<input id="password" type="password" placeholder="Password" autocomplete="current-password"></label>
-<p class="helper">At least 6 characters</p>
-<div id="inviteWrap" class="hidden">
-<label class="fl">Invite code (optional)<input id="inviteCode" placeholder="SG-XXXXXX" autocomplete="off" autocapitalize="characters"></label>
-<p class="helper">Invite is counted <b>only</b> if you register through an affiliate link or enter the invite code here. No code = no invite count.</p>
-<p class="helper" id="invitedByAuth" role="status"></p>
-</div>
 <select id="role" class="hidden"><option value="creator">Creator — share posters &amp; earn</option><option value="advertiser">Advertiser — run poster ads</option></select>
-<div class="rulesbox">Username rules: 3–20 characters, start with a letter, letters / numbers / underscore only, no spaces.</div>
 <div class="err" id="authErr"></div>
 <button id="authBtn" style="width:100%">Log in</button>
 <div class="rulesbox" id="testLoginBox" style="text-align:center">Test login: username <b>1234</b> · password <b>1234</b><br><button type="button" class="ghost" id="useTestLogin" style="margin-top:10px">Use test login</button></div>
@@ -88,7 +85,6 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="posterart" style="margin-top:8px"><h3>Share Stargram and get 20% commission</h3><span class="pillbtn">Share Now &nbsp;→</span></div>
 <p class="byline">Share Stargram with your link. Earn 20% commission.</p>
 <div class="meta"><span>Members <b id="affMembersGet">0</b></span><span>Commission earned <b id="affEarnedGet">0 TON</b></span><span>Pending <b id="affPendingGet">0 TON</b></span></div>
-<p class="sub">Your affiliate code: <b id="affCodeGet">—</b></p>
 <button style="width:100%" onclick="sharePinned()">Get My Link</button></div>
 <div id="ads"></div></section>
 
@@ -139,14 +135,14 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
 <h3>Deposit TON</h3>
 <p class="sub"><b>TON shown in Stargram is only a number.</b> Real TON funds are stored separately in the company wallet — not inside this app. Send real TON to the company wallet first, then request deposit here for admin verification.</p>
-<input id="depAmt" type="number" min="1" placeholder="Amount (TON)">
+<input id="depAmt" type="number" min="10" step="any" placeholder="Amount (TON, min 10)">
 <button id="deposit" style="width:100%">Request deposit</button>
-<p class="sub">Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
+<p class="sub">Minimum deposit is <b>10 TON</b>. Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
 <h3>Withdraw TON</h3>
 <p class="sub">Withdrawal pays real TON from the separate company wallet to your wallet address, only after admin verification.</p>
-<input id="wdAmt" type="number" min="10" placeholder="Amount (TON, min 10)">
+<input id="wdAmt" type="number" min="5" step="any" placeholder="Amount (TON, min 5)">
 <input id="wdWallet" placeholder="Your TON wallet address">
-<p class="sub" id="wdFee">Withdrawal fee 5%. Minimum 10 TON.</p>
+<p class="sub" id="wdFee">Withdrawal fee 5%. Minimum 5 TON.</p>
 <button id="withdraw" style="width:100%">Request withdrawal</button>
 <div class="err" id="wdMsg"></div>
 <p class="sub">Withdrawal stays <b>Pending</b> in recent activity. Balance is unchanged until admin verifies and pays — never automatically. Demo TON cannot withdraw.</p>
@@ -156,12 +152,11 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="statcard"><div class="k">Commission earned</div><div class="v" id="affEarned" style="font-size:24px">0 TON</div></div></div>
 <div class="stats"><div class="statcard"><div class="k">Commission pending</div><div class="v" id="affPending" style="font-size:24px">0 TON</div></div>
 <div class="statcard"><div class="k">Commission rate</div><div class="v" style="font-size:24px">20%</div></div></div>
-<label class="fl">Your affiliate code<input id="affCode" readonly value=""></label>
 <label class="fl">Your affiliate link<input id="affLink" readonly value="https://t.me/StargramAdsBot"></label>
 <button id="copyAffiliate" style="width:100%">Copy affiliate link</button>
 <div class="ok" id="affMsg"></div>
 <div class="stat"><span>Invited by</span><b id="invitedBy">—</b></div>
-<p class="sub">Invite counts <b>only</b> when a member registers through your affiliate link or enters your code. No code = no invite count. Members and commission count only after verification — no fake members, no fake commission.</p>
+<p class="sub">Invite counts automatically when a member registers through your share link. Members and commission count only after verification — no fake members, no fake commission.</p>
 <h3>Vault · Proof of Reserve</h3>
 <div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
 <div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
@@ -193,10 +188,6 @@ function inviteCodeFromLink(){try{const q=new URLSearchParams(location.search);l
  v=normalizeInviteCode(v);return /^SG-[A-Z0-9]{6}$/.test(v)?v:''}catch(e){return ''}}
 function findInviter(code,users){if(!code)return null;if(code==='SG-TEST01')return '1234';
  const hit=Object.entries(users||store.get('users',{})).find(([name,u])=>u&&normalizeInviteCode(u.affiliateCode)===code);return hit?hit[0]:null}
-function updateInvitePreview(){const el=$('invitedByAuth');if(!el)return;const code=normalizeInviteCode($('inviteCode').value);
- if(!code){el.textContent='No invite code — this registration will not count as anyone’s invite.';return}
- if(!/^SG-[A-Z0-9]{6}$/.test(code)){el.textContent='Invite code must look like SG-XXXXXX.';return}
- const inviter=findInviter(code);el.textContent=inviter?('Invited by @'+inviter+' ('+code+')'):('Invited by '+code+' — pending verification.')}
 let mode='login',user=store.get('session',null);if(user&&user.username!=='1234'&&!store.get('users',{})[user.username]){user=null;localStorage.removeItem('sg_session')}
 if(user&&!user.affiliateCode){user.affiliateCode=ensureAffiliateCode(user.username)||makeAffiliateCode(store.get('users',{}));store.set('session',user)}
 const demoAds=[
@@ -229,7 +220,7 @@ window.sharePinned=async()=>{const ref=user?(user.affiliateCode||ensureAffiliate
  const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
  try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
- $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}${user.invitedBy?' · Invited by @'+user.invitedBy:(user.invitedByCode?' · Invited by '+user.invitedByCode:'')}`:'';
+ $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}${user.invitedBy?' · Invited by @'+user.invitedBy:(user.invitedByCode?' · Invited via share link':'')}`:'';
  if(user){$('bal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
 function realBalance(){return user?+store.get('balance_'+user.username,0)||0:0}
 function setMode(m){mode=m;
@@ -238,24 +229,21 @@ function setMode(m){mode=m;
  $('tabLogin').classList.toggle('on',m==='login');
  $('tabRegister').classList.toggle('on',m==='register');
  $('role').classList.toggle('hidden',m==='login');
- if($('inviteWrap'))$('inviteWrap').classList.toggle('hidden',m==='login');
- if(m==='register')updateInvitePreview()}
+}
 function switchAuth(e){if(e&&e.preventDefault)e.preventDefault();setMode(mode==='login'?'register':'login')}
 $('tabLogin').onclick=()=>setMode('login');
 $('tabRegister').onclick=()=>setMode('register');
-$('inviteCode').addEventListener('input',updateInvitePreview);
 const linkInviteCode=inviteCodeFromLink();
-if(linkInviteCode&&!user){$('inviteCode').value=linkInviteCode;setMode('register')}
+if(linkInviteCode&&!user){setMode('register')}
 $('useTestLogin').onclick=()=>{setMode('login');$('username').value='1234';$('password').value='1234';$('authBtn').click()};
 $('authBtn').onclick=async()=>{const u=$('username').value.trim().toLowerCase().replace(/^@/,'');const p=$('password').value;
  $('authErr').textContent='';
  if(mode==='login'&&u==='1234'&&p==='1234'){user={username:'1234',role:'creator',test:true,affiliateCode:'SG-TEST01'};store.set('session',user);showApp();return}
- if(!/^[a-z][a-z0-9_]{2,19}$/.test(u))return $('authErr').textContent='Username: 3–20 letters/numbers/underscore, start with a letter.';
- if(mode==='register'&&!(p.length>=8&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p)))return $('authErr').textContent='Password: at least 8 characters with a letter and a number.';
+ if(!/^[a-z][a-z0-9_]{2,19}$/.test(u))return $('authErr').textContent='Enter a valid username.';
+ if(mode==='register'&&!(p.length>=8&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p)))return $('authErr').textContent='Enter a stronger password.';
  const users=store.get('users',{});let salt=randomSalt();let h=await pbkdf2(p,salt);
  if(mode==='register'){if(users[u])return $('authErr').textContent='Username already taken on this device.';
-  const inviteCode=normalizeInviteCode($('inviteCode').value);
-  if(inviteCode&&!/^SG-[A-Z0-9]{6}$/.test(inviteCode))return $('authErr').textContent='Invite code must look like SG-XXXXXX, or leave it empty for no invite.';
+  const inviteCode=linkInviteCode; /* hidden in share link; auto-counts invite */
   const inviter=inviteCode?findInviter(inviteCode,users):null;
   let ownCode=makeAffiliateCode(users);while(ownCode===inviteCode)ownCode=makeAffiliateCode(users);
   users[u]={pass:h,salt:salt,role:$('role').value,affiliateCode:ownCode,invitedByCode:inviteCode||null,invitedBy:inviter||null,inviteCounted:!!(inviteCode&&inviter),invitePendingVerification:!!(inviteCode&&!inviter)};
@@ -312,8 +300,6 @@ function affiliateLink(){const code=user?(user.affiliateCode||ensureAffiliateCod
 function activityAmount(x){return +(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0}
 function renderAffiliate(){if(!$('affLink'))return;
  if(user&&!user.affiliateCode)user.affiliateCode=ensureAffiliateCode(user.username);
- if($('affCode'))$('affCode').value=user?(user.affiliateCode||''):'';
- if($('affCodeGet'))$('affCodeGet').textContent=user?(user.affiliateCode||'—'):'—';
  $('affLink').value=affiliateLink();
  const aff=user?store.get('affiliate_'+user.username,{members:[]}):{members:[]};
  const members=Array.isArray(aff.members)?aff.members.length:(+aff.members||0);
@@ -323,7 +309,7 @@ function renderAffiliate(){if(!$('affLink'))return;
  $('affMembers').textContent=members;
  $('affEarned').textContent=earned+' TON';
  $('affPending').textContent=pending+' TON';
- if($('invitedBy'))$('invitedBy').textContent=user&&user.invitedBy?('@'+user.invitedBy+(user.invitedByCode?' ('+user.invitedByCode+')':'')):(user&&user.invitedByCode?(user.invitedByCode+' (pending verification)'):'—');
+ if($('invitedBy'))$('invitedBy').textContent=user&&user.invitedBy?('@'+user.invitedBy):(user&&user.invitedByCode?'Via share link (pending verification)':'—');
  if($('affMembersGet'))$('affMembersGet').textContent=members;
  if($('affEarnedGet'))$('affEarnedGet').textContent=earned+' TON';
  if($('affPendingGet'))$('affPendingGet').textContent=pending+' TON'}
@@ -356,13 +342,13 @@ function renderActivity(){let a=store.get('activity',[]);
  if($('ledPend'))$('ledPend').textContent=pend+' TON';
  $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>';
  renderAffiliate();renderVault()}
-$('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||!(amt>0)||amt>1000000)return alert('Enter a valid deposit amount.');
+$('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt>1000000)return alert('Enter a valid deposit amount.');if(amt<10)return alert('Minimum deposit is 10 TON.');
  const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
  alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
-$('wdAmt').oninput=()=>{const amt=+$('wdAmt').value;$('wdFee').textContent=amt>0?`Fee 5% = ${(amt*.05).toFixed(2)} TON · You receive ${(amt*.95).toFixed(2)} TON · Minimum 10 TON.`:'Withdrawal fee 5%. Minimum 10 TON.'};
+$('wdAmt').oninput=()=>{const amt=+$('wdAmt').value;$('wdFee').textContent=amt>0?`Fee 5% = ${(amt*.05).toFixed(2)} TON · You receive ${(amt*.95).toFixed(2)} TON · Minimum 5 TON.`:'Withdrawal fee 5%. Minimum 5 TON.'};
 $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.trim();$('wdMsg').textContent='';
  if(user&&user.test)return $('wdMsg').textContent='Demo TON cannot withdraw. Test account is test-only.';
- if(!(amt>=10))return $('wdMsg').textContent='Minimum withdrawal is 10 TON.';
+ if(!(amt>=5))return $('wdMsg').textContent='Minimum withdrawal is 5 TON.';
  if(!/^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(w)&&!/^0:[0-9a-fA-F]{64}$/.test(w))return $('wdMsg').textContent='Enter a valid TON wallet address.';const pendingWd=store.get('activity',[]).filter(x=>x.status==='Pending'&&x.dir==='out').reduce((t,x)=>t+(+x.amount||0),0);if(amt>realBalance()-pendingWd)return $('wdMsg').textContent='Insufficient available balance after pending withdrawals.';
  if(amt>realBalance())return $('wdMsg').textContent='Insufficient real balance. Demo/pending amounts cannot withdraw.';
  const a=store.get('activity',[]);a.unshift({label:`Withdrawal ${amt} TON to ${w.slice(0,6)}…${w.slice(-4)} (fee ${(amt*.05).toFixed(2)}, receive ${(amt*.95).toFixed(2)})`,amount:amt,dir:'out',status:'Pending'});store.set('activity',a);renderActivity();
@@ -372,4 +358,21 @@ $('logo').onclick=()=>{starTaps++;clearTimeout(starTimer);
  if(starTaps>=5){starTaps=0;location.href='admin.html';return}
  starTimer=setTimeout(()=>{starTaps=0},2000)};
 showApp();
-</script></body></html>
+</script>
+<script>
+/* Screen-edit discouragement only: a browser user can still open DevTools
+   from the browser menu; real protection must come from the backend. */
+(function(){
+  var editable=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')};
+  document.querySelectorAll('[contenteditable]').forEach(function(el){el.removeAttribute('contenteditable')});
+  document.addEventListener('contextmenu',function(e){if(!editable(e.target))e.preventDefault()});
+  document.addEventListener('dragstart',function(e){e.preventDefault()});
+  document.addEventListener('selectstart',function(e){if(!editable(e.target))e.preventDefault()});
+  ['copy','cut'].forEach(function(ev){document.addEventListener(ev,function(e){if(!editable(e.target))e.preventDefault()})});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase();
+    if(e.key==='F12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].includes(k))||((e.ctrlKey||e.metaKey)&&k==='u'))e.preventDefault();
+  });
+})();
+</script>
+</body></html>

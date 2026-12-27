@@ -52,6 +52,11 @@ h2{font-size:22px;margin:22px 0 10px}
 .empty{color:#4d7191;background:rgba(255,255,255,.7);border-radius:18px;padding:16px;line-height:1.5}
 .foot{text-align:center;color:#5b7d9c;font-size:13px;line-height:1.5;margin-top:18px}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.stat .value{font-size:24px}.row{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}}
+
+/* Screen lock: page text/images are not editable or selectable; form fields stay usable. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,canvas{-webkit-user-drag:none;user-drag:none}
 </style>
 </head>
 <body>
@@ -74,11 +79,8 @@ h2{font-size:22px;margin:22px 0 10px}
         <input id="regName" autocomplete="name" placeholder="Your name">
         <label for="regUsername">Admin username</label>
         <input id="regUsername" autocomplete="username" placeholder="Admin username">
-        <p class="rules">3–20 characters · start with a letter · letters, numbers, underscore only · no spaces · one account per username</p>
         <label for="regPassword">Admin password</label>
         <input id="regPassword" type="password" autocomplete="new-password" placeholder="Admin password">
-        <p class="rules">At least 8 characters · must contain a letter and a number</p>
-        <div class="rules-box">Username rules: 3–20 characters, start with a letter, letters / numbers / underscore only, no spaces.</div>
         <button class="btn" type="submit" id="registerBtn">Register admin account</button>
       </form>
 
@@ -246,11 +248,11 @@ $("registerForm").addEventListener("submit", function(ev){
   var admins = loadAdmins();
   if (admins.length >= MAX_ADMINS) { setMode("login"); showMsg("authMsg", "Admin setup is complete. Please log in."); return; }
   if (!name) { showMsg("authMsg", "Please enter your name."); return; }
-  if (!validUsername(username)) { showMsg("authMsg", "Username must be 3–20 characters, start with a letter, and use letters, numbers or underscore only."); return; }
+  if (!validUsername(username)) { showMsg("authMsg", "Enter a valid username."); return; }
   if (admins.some(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })) {
     showMsg("authMsg", "That admin username is already taken. One account per username."); return;
   }
-  if (!validPassword(password)) { showMsg("authMsg", "Password must be at least 8 characters and contain a letter and a number."); return; }
+  if (!validPassword(password)) { showMsg("authMsg", "Enter a stronger password."); return; }
   var salt = randomSalt();
   hashPassword(password, salt).then(function(hash){
     admins = loadAdmins();
@@ -444,6 +446,23 @@ document.addEventListener("click", function(ev){
   } else {
     setMode(admins.length ? "login" : "register");
   }
+})();
+</script>
+
+<script>
+/* Screen-edit discouragement only: a browser user can still open DevTools
+   from the browser menu; real protection must come from the backend. */
+(function(){
+  var editable=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')};
+  document.querySelectorAll('[contenteditable]').forEach(function(el){el.removeAttribute('contenteditable')});
+  document.addEventListener('contextmenu',function(e){if(!editable(e.target))e.preventDefault()});
+  document.addEventListener('dragstart',function(e){e.preventDefault()});
+  document.addEventListener('selectstart',function(e){if(!editable(e.target))e.preventDefault()});
+  ['copy','cut'].forEach(function(ev){document.addEventListener(ev,function(e){if(!editable(e.target))e.preventDefault()})});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase();
+    if(e.key==='F12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].includes(k))||((e.ctrlKey||e.metaKey)&&k==='u'))e.preventDefault();
+  });
 })();
 </script>
 </body>
