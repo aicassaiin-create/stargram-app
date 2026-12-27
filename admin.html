@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stargram Admin</title>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="description" content="Stargram Admin — owner / admin only.">
 <style>
 *{box-sizing:border-box}
@@ -116,6 +117,13 @@ h2{font-size:22px;margin:22px 0 10px}
     <h2>Deposit verification</h2>
     <div id="depositList"></div>
 
+    <h2 id="affiliateTitle">Affiliates (0)</h2>
+    <div class="grid">
+      <div class="stat"><div class="label">Affiliate profit</div><div class="value" id="statAffiliateProfit">0 TON</div><div class="sub" id="statAffiliateMembers">0 members joined</div></div>
+      <div class="stat"><div class="label">20% commission</div><div class="value" id="statAffiliateCommission">0 TON</div><div class="sub" id="statAffiliateCommissionSub">Pending 0 TON · Paid 0 TON</div></div>
+    </div>
+    <div id="affiliateList"></div>
+
     <h2>Users</h2>
     <div id="userList"></div>
 
@@ -136,6 +144,18 @@ var MAX_ADMINS = 2;
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function money(n){ return "$" + Number(n || 0).toFixed(2); }
+function ton(n){
+  var value = Math.round(Number(n || 0) * 10000) / 10000;
+  return (Object.is(value, -0) ? 0 : value).toLocaleString("en-US", { maximumFractionDigits:4 }) + " TON";
+}
+var AFFILIATE_RATE = 0.20;
+function affiliateTotals(a){
+  var profitTon = Math.max(0, Number(a.profitTon || 0));
+  var commissionTon = Math.round(profitTon * AFFILIATE_RATE * 10000) / 10000;
+  var paidTon = Math.min(commissionTon, Math.max(0, Number(a.commissionPaidTon || 0)));
+  var pendingTon = Math.round((commissionTon - paidTon) * 10000) / 10000;
+  return { profitTon:profitTon, commissionTon:commissionTon, paidTon:paidTon, pendingTon:pendingTon };
+}
 
 function loadAdmins(){
   try { var a = JSON.parse(localStorage.getItem(LS_ADMINS) || "[]"); return Array.isArray(a) ? a : []; }
@@ -143,32 +163,27 @@ function loadAdmins(){
 }
 function saveAdmins(a){ localStorage.setItem(LS_ADMINS, JSON.stringify(a)); }
 
-function seedData(){
-  return {
-    users: [
-      { id:"u1", username:"creator_one", role:"creator", banned:false, balanceTon:12.5 },
-      { id:"u2", username:"shop_owner", role:"advertiser", banned:false, balanceTon:45 },
-      { id:"u3", username:"poster_pro", role:"creator", banned:false, balanceTon:3.2 }
-    ],
-    campaigns: [
-      { id:"c1", title:"Festive Fashion Sale", advertiser:"shop_owner", budgetTon:45, spentUsd:0, verifiedClicks:0, status:"pending" },
-      { id:"c2", title:"Learn Skills. Get Certified!", advertiser:"shop_owner", budgetTon:30, spentUsd:0, verifiedClicks:0, status:"pending" },
-      { id:"c3", title:"Share Stargram — 20% commission", advertiser:"Stargram", budgetTon:100, spentUsd:0, verifiedClicks:0, status:"live" }
-    ],
-    deposits: [
-      { id:"d1", username:"shop_owner", amountTon:20, status:"pending", created:"Today" },
-      { id:"d2", username:"creator_one", amountTon:10, status:"pending", created:"Today" }
-    ]
-  };
+function emptyData(){
+  return { users:[], campaigns:[], deposits:[], affiliates:[] };
 }
 function loadData(){
   try {
     var d = JSON.parse(localStorage.getItem(LS_DATA) || "null");
-    if (d && Array.isArray(d.users) && Array.isArray(d.campaigns) && Array.isArray(d.deposits)) return d;
+    if (d && Array.isArray(d.users) && Array.isArray(d.campaigns) && Array.isArray(d.deposits)) {
+      if (!Array.isArray(d.affiliates)) d.affiliates = [];
+      // Remove old placeholder records once; keep any real records.
+      var edUsers={"u1":1,"u2":1,"u3":1}, edCampaigns={"c1":1,"c2":1,"c3":1}, edDeposits={"d1":1,"d2":1}, edAffiliates={"a1":1,"a2":1,"a3":1};
+      d.users=d.users.filter(function(u){return !edUsers[u.id];});
+      d.campaigns=d.campaigns.filter(function(c){return !edCampaigns[c.id];});
+      d.deposits=d.deposits.filter(function(x){return !edDeposits[x.id];});
+      d.affiliates=d.affiliates.filter(function(a){return !edAffiliates[a.id];});
+      localStorage.setItem(LS_DATA, JSON.stringify(d));
+      return d;
+    }
   } catch(e){}
-  var seeded = seedData();
-  localStorage.setItem(LS_DATA, JSON.stringify(seeded));
-  return seeded;
+  var empty = emptyData();
+  localStorage.setItem(LS_DATA, JSON.stringify(empty));
+  return empty;
 }
 function saveData(d){ localStorage.setItem(LS_DATA, JSON.stringify(d)); }
 
@@ -182,7 +197,9 @@ function randomSalt(){
 function hashPassword(password, salt){
   var text = salt + ":" + password;
   if (window.crypto && crypto.subtle && window.TextEncoder) {
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]).then(function(key){
+      return crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},key,256);
+    }).then(function(buf){
       return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
     });
   }
@@ -252,7 +269,14 @@ $("loginForm").addEventListener("submit", function(ev){
   var admin = loadAdmins().filter(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })[0];
   if (!admin) { showMsg("authMsg", "Admin account not found. Check the username."); return; }
   hashPassword(password, admin.salt).then(function(hash){
-    if (hash !== admin.passwordHash) { showMsg("authMsg", "Wrong password. Please try again."); return; }
+    if (hash !== admin.passwordHash) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(admin.salt + ":" + password)).then(function(buf){
+        var old = Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+        if (old !== admin.passwordHash) { showMsg("authMsg", "Wrong password. Please try again."); return; }
+        var admins = loadAdmins(); admins.forEach(function(a){ if(a.username===admin.username) a.passwordHash = hash; }); saveAdmins(admins);
+        $("loginPassword").value = ""; startSession(admin.username);
+      });
+    }
     $("loginPassword").value = "";
     startSession(admin.username);
   });
@@ -309,6 +333,34 @@ function renderPanel(){
       '<button type="button" class="small-btn danger" data-action="reject-deposit" data-id="' + esc(d.id) + '">Reject</button></div></div>';
   }).join("") : '<div class="empty">No pending deposits. New deposits appear here for verification before balance is added.</div>';
 
+  var affiliates = Array.isArray(data.affiliates) ? data.affiliates : [];
+  var affiliateSummary = affiliates.reduce(function(sum, a){
+    var t = affiliateTotals(a);
+    sum.members += Math.max(0, Number(a.members || 0));
+    sum.profitTon += t.profitTon;
+    sum.commissionTon += t.commissionTon;
+    sum.pendingTon += t.pendingTon;
+    sum.paidTon += t.paidTon;
+    return sum;
+  }, { members:0, profitTon:0, commissionTon:0, pendingTon:0, paidTon:0 });
+  $("affiliateTitle").textContent = "Affiliates (" + affiliates.length + ")";
+  $("statAffiliateProfit").textContent = ton(affiliateSummary.profitTon);
+  $("statAffiliateMembers").textContent = affiliateSummary.members + " members joined";
+  $("statAffiliateCommission").textContent = ton(affiliateSummary.commissionTon);
+  $("statAffiliateCommissionSub").textContent = "Pending " + ton(affiliateSummary.pendingTon) + " · Paid " + ton(affiliateSummary.paidTon);
+  $("affiliateList").innerHTML = affiliates.length ? affiliates.map(function(a){
+    var t = affiliateTotals(a);
+    return '<div class="row"><div class="main"><div class="title">@' + esc(a.username) + ' · <span class="pill live">' + esc(a.code || "No code") + '</span></div>' +
+      '<div class="meta">Members ' + esc(Math.max(0, Number(a.members || 0))) + ' · Profit ' + ton(t.profitTon) +
+      '<br>20% commission ' + ton(t.commissionTon) + ' · Pending ' + ton(t.pendingTon) + ' · Paid ' + ton(t.paidTon) + '</div></div>' +
+      '<div class="actions">' + (t.pendingTon > 0
+        ? '<button type="button" class="small-btn" data-action="pay-affiliate" data-id="' + esc(a.id) + '">Mark pending paid</button>'
+        : '<span class="pill live">Paid</span>') + '</div></div>';
+  }).join("") + '<div class="empty"><strong>Total:</strong> ' + affiliateSummary.members + ' members · Profit ' + ton(affiliateSummary.profitTon) +
+    ' · 20% commission ' + ton(affiliateSummary.commissionTon) + ' · Pending ' + ton(affiliateSummary.pendingTon) +
+    ' · Paid ' + ton(affiliateSummary.paidTon) + '</div>'
+    : '<div class="empty">No affiliates yet. Each registered user gets their own affiliate code.</div>';
+
   $("userList").innerHTML = data.users.length ? data.users.map(function(u){
     return '<div class="row"><div class="main"><div class="title">@' + esc(u.username) + '</div>' +
       '<div class="meta">' + esc(u.role) + ' · Balance ' + esc(u.balanceTon) + ' TON' +
@@ -334,6 +386,8 @@ function renderPanel(){
 document.addEventListener("click", function(ev){
   var btn = ev.target.closest ? ev.target.closest("[data-action]") : null;
   if (!btn) return;
+  var sess=null; try{sess=sessionStorage.getItem(SS_SESSION);}catch(e){}
+  if (!sess || !loadAdmins().some(function(a){return a.username===sess;})) { showMsg("panelMsg","Admin login required.",false); return; }
   var action = btn.getAttribute("data-action");
   var id = btn.getAttribute("data-id");
   var data = loadData();
@@ -353,6 +407,14 @@ document.addEventListener("click", function(ev){
         } else {
           note = "Deposit rejected. No balance added.";
         }
+      }
+    });
+  } else if (action === "pay-affiliate") {
+    (data.affiliates || []).forEach(function(a){
+      if (a.id === id) {
+        var t = affiliateTotals(a);
+        a.commissionPaidTon = t.commissionTon;
+        note = "@" + a.username + " affiliate commission marked paid: " + ton(t.pendingTon) + ".";
       }
     });
   } else if (action === "ban-user" || action === "unban-user") {
