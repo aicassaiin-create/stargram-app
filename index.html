@@ -81,6 +81,7 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="postercard" id="pinned"><span class="demobadge">📌 Pinned</span>
 <div class="posterart" style="margin-top:8px"><h3>Share Stargram and get 20% commission</h3><span class="pillbtn">Share Now &nbsp;→</span></div>
 <p class="byline">Share Stargram with your link. Earn 20% commission.</p>
+<div class="meta"><span>Members <b id="affMembersGet">0</b></span><span>Commission earned <b id="affEarnedGet">0 TON</b></span><span>Pending <b id="affPendingGet">0 TON</b></span></div>
 <button style="width:100%" onclick="sharePinned()">Get My Link</button></div>
 <div id="ads"></div></section>
 
@@ -127,18 +128,39 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 <div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
 <div class="stat"><span>Verified clicks</span><b>0</b></div>
 <div class="stat"><span>Earned</span><b>0 TON</b></div>
+<p class="sub">Balance TON is only a number in the app. Real funds are stored separately in the company wallet.</p>
 <p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
-<h3>Deposit</h3>
+<h3>Deposit TON</h3>
+<p class="sub"><b>TON shown in Stargram is only a number.</b> Real TON funds are stored separately in the company wallet — not inside this app. Send real TON to the company wallet first, then request deposit here for admin verification.</p>
 <input id="depAmt" type="number" min="1" placeholder="Amount (TON)">
 <button id="deposit" style="width:100%">Request deposit</button>
 <p class="sub">Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
-<h3>Withdrawal</h3>
+<h3>Withdraw TON</h3>
+<p class="sub">Withdrawal pays real TON from the separate company wallet to your wallet address, only after admin verification.</p>
 <input id="wdAmt" type="number" min="10" placeholder="Amount (TON, min 10)">
 <input id="wdWallet" placeholder="Your TON wallet address">
 <p class="sub" id="wdFee">Withdrawal fee 5%. Minimum 10 TON.</p>
 <button id="withdraw" style="width:100%">Request withdrawal</button>
 <div class="err" id="wdMsg"></div>
 <p class="sub">Withdrawal stays <b>Pending</b> in recent activity. Balance is unchanged until admin verifies and pays — never automatically. Demo TON cannot withdraw.</p>
+<h3>Affiliate</h3>
+<p class="sub">Share Stargram with your affiliate link and earn <b>20% commission</b>.</p>
+<div class="stats"><div class="statcard"><div class="k">Members joined</div><div class="v" id="affMembers" style="font-size:24px">0</div></div>
+<div class="statcard"><div class="k">Commission earned</div><div class="v" id="affEarned" style="font-size:24px">0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Commission pending</div><div class="v" id="affPending" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">Commission rate</div><div class="v" style="font-size:24px">20%</div></div></div>
+<label class="fl">Your affiliate link<input id="affLink" readonly value="https://t.me/StargramAdsBot"></label>
+<button id="copyAffiliate" style="width:100%">Copy affiliate link</button>
+<div class="ok" id="affMsg"></div>
+<p class="sub">Members and commission count only after verification — no fake members, no fake commission.</p>
+<h3>Vault · Proof of Reserve</h3>
+<div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Verified in</div><div class="v" id="vaultIn" style="font-size:24px">+0 TON</div></div>
+<div class="statcard"><div class="k">Verified out</div><div class="v" id="vaultOut" style="font-size:24px">-0 TON</div></div></div>
+<div class="stat"><span>Updated</span><b id="vaultUpdated">—</b></div>
+<div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
+<p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
 <h3>Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
 <button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
 </div></section>
@@ -246,6 +268,38 @@ $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').valu
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
  const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud/rate),link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
+function affiliateLink(){return 'https://t.me/StargramAdsBot?ref='+encodeURIComponent(user?user.username:'guest')}
+function activityAmount(x){return +(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0}
+function renderAffiliate(){if(!$('affLink'))return;
+ $('affLink').value=affiliateLink();
+ const aff=user?store.get('affiliate_'+user.username,{members:[]}):{members:[]};
+ const members=Array.isArray(aff.members)?aff.members.length:(+aff.members||0);
+ const a=store.get('activity',[]).filter(x=>/affiliate commission/i.test(x.label||''));
+ const earned=a.filter(x=>x.status==='Verified').reduce((t,x)=>t+activityAmount(x),0);
+ const pending=a.filter(x=>x.status==='Pending').reduce((t,x)=>t+activityAmount(x),0);
+ $('affMembers').textContent=members;
+ $('affEarned').textContent=earned+' TON';
+ $('affPending').textContent=pending+' TON';
+ if($('affMembersGet'))$('affMembersGet').textContent=members;
+ if($('affEarnedGet'))$('affEarnedGet').textContent=earned+' TON';
+ if($('affPendingGet'))$('affPendingGet').textContent=pending+' TON'}
+function renderVault(){if(!$('vaultReserve'))return;
+ const a=store.get('activity',[]).filter(x=>!x.demoSeed&&!/demo/i.test(x.label||''));
+ const dir=x=>x.dir||(/withdraw/i.test(x.label)?'out':'in');
+ const vin=a.filter(x=>dir(x)==='in'&&x.status==='Verified').reduce((t,x)=>t+activityAmount(x),0);
+ const vout=a.filter(x=>dir(x)==='out'&&x.status==='Verified').reduce((t,x)=>t+activityAmount(x),0);
+ const reserve=vin-vout;
+ const names=new Set(Object.keys(store.get('users',{})));
+ if(user&&!user.test)names.add(user.username);
+ const owed=[...names].reduce((t,n)=>t+(+store.get('balance_'+n,0)||0),0);
+ $('vaultIn').textContent='+'+vin+' TON';
+ $('vaultOut').textContent='-'+vout+' TON';
+ $('vaultReserve').textContent=reserve+' TON';
+ $('vaultOwed').textContent=owed+' TON';
+ if($('vaultUpdated'))$('vaultUpdated').textContent=new Date().toLocaleString();$('vaultCoverage').textContent=owed>0?Math.round(reserve/owed*100)+'%':'— (nothing owed)'}
+$('copyAffiliate').onclick=async()=>{const link=affiliateLink();$('affLink').value=link;
+ try{await navigator.clipboard.writeText(link);$('affMsg').textContent='Affiliate link copied.'}
+ catch(e){$('affLink').select();prompt('Copy your affiliate link:',link)}};
 function renderActivity(){let a=store.get('activity',[]);
  if(user&&user.test&&!a.some(x=>x.demoSeed))a=[...a,{label:'Demo TON (TEST ONLY)',amount:100,dir:'in',status:'Verified',demoSeed:true}];
  const amt=x=>+(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0;
@@ -256,7 +310,8 @@ function renderActivity(){let a=store.get('activity',[]);
  if($('ledIn'))$('ledIn').textContent='+'+inn+' TON';
  if($('ledOut'))$('ledOut').textContent='-'+out+' TON';
  if($('ledPend'))$('ledPend').textContent=pend+' TON';
- $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>'}
+ $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>';
+ renderAffiliate();renderVault()}
 $('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!(amt>0))return alert('Enter deposit amount.');
  const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
  alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
