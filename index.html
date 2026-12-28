@@ -37,7 +37,6 @@ small{color:#64748b}.pill{font-size:11px;background:#fef3c7;color:#92400e;paddin
 .pillbtn{display:inline-block;background:#fff;color:#0f5e8c;font-weight:800;border-radius:999px;padding:7px 16px;font-size:14px}
 .postertitle{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:10px}
 .postertitle h3{margin:0;font-size:16px}.rate{color:#1593dd;font-weight:800;font-size:15px;white-space:nowrap}
-#pinned{padding:16px}#pinned .posterart{padding:30px 24px;min-height:220px;display:flex;flex-direction:column;justify-content:center}#pinned .posterart h3{font-size:32px;line-height:1.15;margin-bottom:18px}#pinned .pillbtn{font-size:17px;padding:12px 22px;align-self:flex-start}.postercard:not(#pinned){padding:8px}.postercard:not(#pinned) .posterart{padding:10px 12px}.postercard:not(#pinned) .posterart img{height:150px;object-fit:cover}.postercard:not(#pinned) .posterart h3{font-size:15px;margin-bottom:6px}.postercard:not(#pinned) .postertitle h3{font-size:14px}
 .byline{color:#1593dd;margin:6px 0 12px}
 .demobadge{display:inline-block;background:#0a2e4a;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
 .meta{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:13px;color:#0a2e4a;flex-wrap:wrap}
@@ -62,7 +61,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 11:05</span></p>
+<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 27 Dec 9:40</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -98,13 +97,6 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="glass">
 <h2>🖼️ Create a poster ad</h2>
 <p class="sub">Add your poster headline, poster text and redirect link. The poster is verified first in the Diary Panel — nothing unverified ever goes live.</p>
-<h3>Upload poster image</h3>
-<p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
-<input type="file" id="posterFile" accept="image/*,.heic,.heif">
-<div class="err" id="posterMsg" role="status"></div>
-<h3>Review your poster</h3>
-<canvas id="posterCanvas" width="1080" height="675"></canvas>
-<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
 <label class="fl">Campaign title<input id="adTitle" placeholder="e.g. Festive Fashion Sale"></label>
 <label class="fl">Poster headline (big text on poster)<input id="adHeadline" placeholder="e.g. Festive Sale — Up To 50% Off!"></label>
 <label class="fl">Poster button text<input id="adButton" value="Shop Now"></label>
@@ -113,11 +105,17 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <label class="fl">Category<select id="adCategory"><option>Shopping</option><option>Education</option><option>Food</option><option>Beauty</option><option>Services</option><option>Other</option></select></label>
 </div>
 <label class="fl">Redirect link — poster click opens this<input id="adLink" value="https://t.me/"></label>
+<h3>Poster image — resizer</h3>
+<p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
+<input type="file" id="posterFile" accept="image/*,.heic,.heif">
+<div class="err" id="posterMsg" role="status"></div>
+<canvas id="posterCanvas" width="1080" height="675"></canvas>
+<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
 <label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" step="any" value="10"></label>
 <label class="fl">Pay per click (TON) — you choose<select id="adRate"><option value="0.01">0.01 TON per click</option><option value="0.02">0.02 TON per click</option><option value="0.03">0.03 TON per click</option><option value="0.04">0.04 TON per click</option><option value="0.05">0.05 TON per click</option><option value="0.10">0.10 TON per click</option><option value="custom">Custom amount…</option></select></label>
 <label class="fl hidden" id="adRateCustomWrap">Custom per click (TON)<input id="adRateCustom" type="number" min="0.001" step="any" placeholder="e.g. 0.02"></label>
-<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get approx.</span><b>≈ 900 clicks</b></div>
-<p class="sub" id="clicksFormula" style="margin-top:-4px">10% platform fee deducted first: 10 TON − 1 TON fee = 9 TON for clicks. At 0.01 TON per click = 900 clicks.</p>
+<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get</span><b>1,000 clicks</b></div>
+<p class="sub" id="clicksFormula" style="margin-top:-4px">At 0.01 TON per click. Clicks = budget ÷ rate.</p>
 <label class="fl">Schedule start<input id="adStart" type="datetime-local"></label>
 <label class="fl">Schedule end<input id="adEnd" type="datetime-local"></label>
 <button id="createAd" style="width:100%">Submit ad for review</button>
@@ -127,15 +125,20 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 
 <section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
 <h2>Diary</h2>
-<h3>Deposit TON · Automatic</h3>
-<p class="sub"><b>Automatic deposit:</b> pay TON to the company wallet with your memo code below. Balance credits automatically only after the blockchain confirms your payment — never before. Real TON stays in the separate company wallet; the app only shows the number.</p>
-<label class="fl">Your deposit memo code (must add in payment)<input id="depMemo" readonly value=""></label>
-<button class="ghost" id="copyMemo" style="width:100%">Copy memo code</button>
-<div class="ok" id="depMsg"></div>
+<div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
+<div class="statcard"><div class="k">Pending</div><div class="v" id="ledPend" style="font-size:24px">0 TON</div></div></div>
+<div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
+<div class="stat"><span>Verified clicks</span><b>0</b></div>
+<div class="stat"><span>Earned</span><b>0 TON</b></div>
+<p class="sub">Balance TON is only a number in the app. Real funds are stored separately in the company wallet.</p>
+<p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
+<h3>Deposit TON</h3>
+<p class="sub"><b>TON shown in Stargram is only a number.</b> Real TON funds are stored separately in the company wallet — not inside this app. Send real TON to the company wallet first, then request deposit here for admin verification.</p>
 <input id="depAmt" type="number" min="10" step="any" placeholder="Amount (TON, min 10)">
-<button id="payDeposit" style="width:100%">Pay with TON wallet</button>
-<button class="ghost" id="deposit" style="width:100%;margin-top:8px">I have paid — check automatically</button>
-<p class="sub">Minimum deposit is <b>10 TON</b>. After payment it shows <b>Pending — checking blockchain</b>, then credits automatically once confirmed. Withdrawal is manual: admin verifies first, then pays.</p>
+<button id="deposit" style="width:100%">Request deposit</button>
+<p class="sub">Minimum deposit is <b>10 TON</b>. Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
 <h3>Withdraw TON</h3>
 <p class="sub">Withdrawal pays real TON from the separate company wallet to your wallet address, only after admin verification.</p>
 <input id="wdAmt" type="number" min="5" step="any" placeholder="Amount (TON, min 5)">
@@ -144,24 +147,6 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <button id="withdraw" style="width:100%">Request withdrawal</button>
 <div class="err" id="wdMsg"></div>
 <p class="sub">Withdrawal stays <b>Pending</b> in recent activity. Balance is unchanged until admin verifies and pays — never automatically. Demo TON cannot withdraw.</p>
-
-<div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
-<div class="statcard"><div class="k">Total In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
-<div class="stats"><div class="statcard"><div class="k">Total Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
-<div class="statcard"><div class="k">Pending</div><div class="v" id="ledPend" style="font-size:24px">0 TON</div></div></div>
-<div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
-<div class="stat"><span>Verified clicks</span><b>0</b></div>
-<div class="stat"><span>Earned</span><b>0 TON</b></div>
-<p class="sub">Balance TON is only a number in the app. Real funds are stored separately in the company wallet.</p>
-<p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
-<h3>Vault · Proof of Reserve</h3>
-<div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
-<div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
-<div class="stats"><div class="statcard"><div class="k">Verified in</div><div class="v" id="vaultIn" style="font-size:24px">+0 TON</div></div>
-<div class="statcard"><div class="k">Verified out</div><div class="v" id="vaultOut" style="font-size:24px">-0 TON</div></div></div>
-<div class="stat"><span>Updated</span><b id="vaultUpdated">—</b></div>
-<div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
-<p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
 <h3>Affiliate</h3>
 <p class="sub">Share Stargram with your affiliate link and earn <b>20% commission</b>.</p>
 <div class="stats"><div class="statcard"><div class="k">Members joined</div><div class="v" id="affMembers" style="font-size:24px">0</div></div>
@@ -173,7 +158,15 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="ok" id="affMsg"></div>
 <div class="stat"><span>Invited by</span><b id="invitedBy">—</b></div>
 <p class="sub">Invite counts automatically when a member registers through your share link. Members and commission count only after verification — no fake members, no fake commission.</p>
-<h3>History · Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
+<h3>Vault · Proof of Reserve</h3>
+<div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Verified in</div><div class="v" id="vaultIn" style="font-size:24px">+0 TON</div></div>
+<div class="statcard"><div class="k">Verified out</div><div class="v" id="vaultOut" style="font-size:24px">-0 TON</div></div></div>
+<div class="stat"><span>Updated</span><b id="vaultUpdated">—</b></div>
+<div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
+<p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
+<h3>Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
 <button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
 </div></section>
 </main>
@@ -221,25 +214,12 @@ function renderAds(){const ads=[...store.get('myads',[]),...demoAds];
 window.pauseAd=(i,btn)=>{const live=$('live-'+i);const paused=btn.textContent.trim()==='Pause poster';
  btn.textContent=paused?'Resume poster':'Pause poster';
  if(live)live.innerHTML=paused?'<span style="color:#f59e0b">●</span> Paused':'<span class="livedot">●</span> Live'};
-window.copyAndShare=async(text,url,title)=>{
- let copied=false;
- try{const cp=navigator.clipboard&&navigator.clipboard.writeText(text);if(cp){cp.then(()=>{copied=true}).catch(()=>{})}}catch(e){}
- try{
-  if(navigator.share){await navigator.share({title:title||'Stargram',text:text,url:url});return 'shared'}
- }catch(e){if(e&&e.name==='AbortError')return 'cancelled'}
- const shareUrl='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
- try{
-  const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg&&tg.openTelegramLink){tg.openTelegramLink(shareUrl);return 'shared'}
- }catch(e){}
- window.open(shareUrl,'_blank');
- return 'shared'};
 window.shareAd=async i=>{const a=window._ads[i];const ref=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';
  const text=`${a.title}\n${a.link}${a.link.includes('?')?'&':'?'}ref=${encodeURIComponent(ref)}`;
- const url=a.link+(a.link.includes('?')?'&':'?')+'ref='+encodeURIComponent(ref);await copyAndShare(text,url,a.title)};
+ try{await navigator.clipboard.writeText(text);alert('Share post copied. Paste it in Telegram with the poster.')}catch(e){prompt('Copy your share post:',text)}};
 window.sharePinned=async()=>{const ref=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';
  const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
- await copyAndShare(text,'https://t.me/StargramAdsBot?ref='+encodeURIComponent(ref),'Share Stargram and get 20% commission')};
+ try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
  $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}${user.invitedBy?' · Invited by @'+user.invitedBy:(user.invitedByCode?' · Invited via share link':'')}`:'';
  if(user){$('bal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
@@ -307,7 +287,7 @@ $('posterFile').onchange=async e=>{const input=e.target;const f=input.files&&inp
 $('downloadPoster').onclick=()=>{const a=document.createElement('a');a.download='stargram-poster-1080x675.jpg';
  a.href=$('posterCanvas').toDataURL('image/jpeg',.92);a.click()};
 function adRateValue(){return $('adRate').value==='custom'?(parseFloat($('adRateCustom').value)||0):parseFloat($('adRate').value)}
-function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const fee=bud*0.10,forClicks=bud-fee;const clicks=rate>0?Math.floor(forClicks/rate):0;$('clicksEstimate').innerHTML='<span>You will get approx.</span><b>≈ '+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('10% platform fee deducted first: '+bud+' TON − '+fee.toFixed(2)+' TON fee = '+forClicks.toFixed(2)+' TON for clicks. At '+rate+' TON per click = '+clicks.toLocaleString()+' clicks.'):'Enter a per-click amount above 0.'}
+function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const clicks=rate>0?Math.floor(bud/rate):0;$('clicksEstimate').innerHTML='<span>You will get</span><b>'+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('At '+rate+' TON per click. Clicks = budget ÷ rate.'):'Enter a per-click amount above 0.'}
 $('adBudget').addEventListener('input',updateClicksEstimate);$('adRate').addEventListener('change',updateClicksEstimate);$('adRateCustom').addEventListener('input',updateClicksEstimate);updateClicksEstimate();
 $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value,st=$('adStart').value,en=$('adEnd').value,hl=$('adHeadline').value.trim(),bt=$('adButton').value.trim()||'Shop Now',cat=$('adCategory').value;
  if(!t||!hl||!b||!/^https:\/\/\S+/.test(l)||l==='https://t.me/')return $('advMsg').textContent='Fill campaign title, poster headline, brand and a full https:// redirect link.';
@@ -315,7 +295,7 @@ $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').valu
  const rate=adRateValue();if(!(rate>0))return $('advMsg').textContent='Enter a per-click amount above 0 TON.';
  if(!st||!en)return $('advMsg').textContent='Pick schedule start and end date/time.';
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
- const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor((bud*0.9)/rate),platformFee:(bud*0.1)+' TON',budgetForClicks:(bud*0.9)+' TON',link:l,img:posterData,start:st,end:en});
+ const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud/rate),link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
 function affiliateLink(){const code=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';return 'https://t.me/StargramAdsBot?ref='+encodeURIComponent(code)}
 function activityAmount(x){return +(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0}
@@ -348,7 +328,9 @@ function renderVault(){if(!$('vaultReserve'))return;
  $('vaultReserve').textContent=reserve+' TON';
  $('vaultOwed').textContent=owed+' TON';
  if($('vaultUpdated'))$('vaultUpdated').textContent=new Date().toLocaleString();$('vaultCoverage').textContent=owed>0?Math.round(reserve/owed*100)+'%':'— (nothing owed)'}
-$('copyAffiliate').onclick=async()=>{const link=affiliateLink();$('affLink').value=link;$('affMsg').textContent='Link copied — opening share…';await copyAndShare('Share Stargram and get 20% commission\n'+link,link,'Share Stargram and get 20% commission')};
+$('copyAffiliate').onclick=async()=>{const link=affiliateLink();$('affLink').value=link;
+ try{await navigator.clipboard.writeText(link);$('affMsg').textContent='Affiliate link copied.'}
+ catch(e){$('affLink').select();prompt('Copy your affiliate link:',link)}};
 function renderActivity(){let a=store.get('activity',[]);
  if(user&&user.test&&!a.some(x=>x.demoSeed))a=[...a,{label:'Demo TON (TEST ONLY)',amount:100,dir:'in',status:'Verified',demoSeed:true}];
  const amt=x=>+(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0;
@@ -360,16 +342,10 @@ function renderActivity(){let a=store.get('activity',[]);
  if($('ledOut'))$('ledOut').textContent='-'+out+' TON';
  if($('ledPend'))$('ledPend').textContent=pend+' TON';
  $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>';
- renderAffiliate();renderVault();if(typeof refreshDepMemo==='function')refreshDepMemo()}
-const COMPANY_TON_ADDRESS=''; /* Siddarth: set company wallet PUBLIC address here */
-function depMemoCode(){return user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):''}
-function refreshDepMemo(){if($('depMemo'))$('depMemo').value=depMemoCode()}
-refreshDepMemo();
-if($('copyMemo'))$('copyMemo').onclick=async()=>{refreshDepMemo();try{await navigator.clipboard.writeText($('depMemo').value);$('depMsg').textContent='Memo code copied.'}catch(e){$('depMemo').select();prompt('Copy your memo code:',$('depMemo').value)}};
-if($('payDeposit'))$('payDeposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt<10)return $('depMsg').textContent='Minimum deposit is 10 TON.';if(!COMPANY_TON_ADDRESS)return $('depMsg').textContent='Company wallet address not set yet. Deposit opens once Siddarth adds it — do not pay anyone else.';const nano=Math.round(amt*1e9);window.open('ton://transfer/'+COMPANY_TON_ADDRESS+'?amount='+nano+'&text='+encodeURIComponent(depMemoCode()),'_blank')};
+ renderAffiliate();renderVault()}
 $('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt>1000000)return alert('Enter a valid deposit amount.');if(amt<10)return alert('Minimum deposit is 10 TON.');
- const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON · memo ${depMemoCode()}`,amount:amt,dir:'in',status:'Pending — checking blockchain'});store.set('activity',a);renderActivity();
- $('depMsg').textContent='Pending — checking blockchain. Balance credits automatically after confirmation.'};
+ const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
+ alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
 $('wdAmt').oninput=()=>{const amt=+$('wdAmt').value;$('wdFee').textContent=amt>0?`Fee 5% = ${(amt*.05).toFixed(2)} TON · You receive ${(amt*.95).toFixed(2)} TON · Minimum 5 TON.`:'Withdrawal fee 5%. Minimum 5 TON.'};
 $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.trim();$('wdMsg').textContent='';
  if(user&&user.test)return $('wdMsg').textContent='Demo TON cannot withdraw. Test account is test-only.';
