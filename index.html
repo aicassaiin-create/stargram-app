@@ -61,7 +61,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 10:00</span></p>
+<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 10:01</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -126,15 +126,6 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 
 <section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
 <h2>Diary</h2>
-<div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
-<div class="statcard"><div class="k">In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
-<div class="stats"><div class="statcard"><div class="k">Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
-<div class="statcard"><div class="k">Pending</div><div class="v" id="ledPend" style="font-size:24px">0 TON</div></div></div>
-<div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
-<div class="stat"><span>Verified clicks</span><b>0</b></div>
-<div class="stat"><span>Earned</span><b>0 TON</b></div>
-<p class="sub">Balance TON is only a number in the app. Real funds are stored separately in the company wallet.</p>
-<p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
 <h3>Deposit TON</h3>
 <p class="sub"><b>TON shown in Stargram is only a number.</b> Real TON funds are stored separately in the company wallet — not inside this app. Send real TON to the company wallet first, then request deposit here for admin verification.</p>
 <input id="depAmt" type="number" min="10" step="any" placeholder="Amount (TON, min 10)">
@@ -148,6 +139,24 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <button id="withdraw" style="width:100%">Request withdrawal</button>
 <div class="err" id="wdMsg"></div>
 <p class="sub">Withdrawal stays <b>Pending</b> in recent activity. Balance is unchanged until admin verifies and pays — never automatically. Demo TON cannot withdraw.</p>
+
+<div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">Total In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Total Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
+<div class="statcard"><div class="k">Pending</div><div class="v" id="ledPend" style="font-size:24px">0 TON</div></div></div>
+<div class="stat hidden" id="demoRow"><span>Demo balance <span class="pill">TEST ONLY</span></span><b>100 Demo TON</b></div>
+<div class="stat"><span>Verified clicks</span><b>0</b></div>
+<div class="stat"><span>Earned</span><b>0 TON</b></div>
+<p class="sub">Balance TON is only a number in the app. Real funds are stored separately in the company wallet.</p>
+<p class="sub hidden" id="demoNote">Demo TON cannot be withdrawn and is excluded from reserve / Proof of Reserve.</p>
+<h3>Vault · Proof of Reserve</h3>
+<div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
+<div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
+<div class="stats"><div class="statcard"><div class="k">Verified in</div><div class="v" id="vaultIn" style="font-size:24px">+0 TON</div></div>
+<div class="statcard"><div class="k">Verified out</div><div class="v" id="vaultOut" style="font-size:24px">-0 TON</div></div></div>
+<div class="stat"><span>Updated</span><b id="vaultUpdated">—</b></div>
+<div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
+<p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
 <h3>Affiliate</h3>
 <p class="sub">Share Stargram with your affiliate link and earn <b>20% commission</b>.</p>
 <div class="stats"><div class="statcard"><div class="k">Members joined</div><div class="v" id="affMembers" style="font-size:24px">0</div></div>
@@ -159,15 +168,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="ok" id="affMsg"></div>
 <div class="stat"><span>Invited by</span><b id="invitedBy">—</b></div>
 <p class="sub">Invite counts automatically when a member registers through your share link. Members and commission count only after verification — no fake members, no fake commission.</p>
-<h3>Vault · Proof of Reserve</h3>
-<div class="stats"><div class="statcard"><div class="k">Company funds</div><div class="v" id="vaultReserve" style="font-size:24px">0 TON</div></div>
-<div class="statcard"><div class="k">Owed to users</div><div class="v" id="vaultOwed" style="font-size:24px">0 TON</div></div></div>
-<div class="stats"><div class="statcard"><div class="k">Verified in</div><div class="v" id="vaultIn" style="font-size:24px">+0 TON</div></div>
-<div class="statcard"><div class="k">Verified out</div><div class="v" id="vaultOut" style="font-size:24px">-0 TON</div></div></div>
-<div class="stat"><span>Updated</span><b id="vaultUpdated">—</b></div>
-<div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
-<p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
-<h3>Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
+<h3>History · Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
 <button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
 </div></section>
 </main>
