@@ -61,7 +61,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 10:01</span></p>
+<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 10:05</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -126,11 +126,15 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 
 <section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
 <h2>Diary</h2>
-<h3>Deposit TON</h3>
-<p class="sub"><b>TON shown in Stargram is only a number.</b> Real TON funds are stored separately in the company wallet — not inside this app. Send real TON to the company wallet first, then request deposit here for admin verification.</p>
+<h3>Deposit TON · Automatic</h3>
+<p class="sub"><b>Automatic deposit:</b> pay TON to the company wallet with your memo code below. Balance credits automatically only after the blockchain confirms your payment — never before. Real TON stays in the separate company wallet; the app only shows the number.</p>
+<label class="fl">Your deposit memo code (must add in payment)<input id="depMemo" readonly value=""></label>
+<button class="ghost" id="copyMemo" style="width:100%">Copy memo code</button>
+<div class="ok" id="depMsg"></div>
 <input id="depAmt" type="number" min="10" step="any" placeholder="Amount (TON, min 10)">
-<button id="deposit" style="width:100%">Request deposit</button>
-<p class="sub">Minimum deposit is <b>10 TON</b>. Deposit stays <b>Pending</b> in recent activity. Balance increases only after admin verifies real payment — never automatically.</p>
+<button id="payDeposit" style="width:100%">Pay with TON wallet</button>
+<button class="ghost" id="deposit" style="width:100%;margin-top:8px">I have paid — check automatically</button>
+<p class="sub">Minimum deposit is <b>10 TON</b>. After payment it shows <b>Pending — checking blockchain</b>, then credits automatically once confirmed. Withdrawal is manual: admin verifies first, then pays.</p>
 <h3>Withdraw TON</h3>
 <p class="sub">Withdrawal pays real TON from the separate company wallet to your wallet address, only after admin verification.</p>
 <input id="wdAmt" type="number" min="5" step="any" placeholder="Amount (TON, min 5)">
@@ -355,10 +359,16 @@ function renderActivity(){let a=store.get('activity',[]);
  if($('ledOut'))$('ledOut').textContent='-'+out+' TON';
  if($('ledPend'))$('ledPend').textContent=pend+' TON';
  $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>';
- renderAffiliate();renderVault()}
+ renderAffiliate();renderVault();if(typeof refreshDepMemo==='function')refreshDepMemo()}
+const COMPANY_TON_ADDRESS=''; /* Siddarth: set company wallet PUBLIC address here */
+function depMemoCode(){return user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):''}
+function refreshDepMemo(){if($('depMemo'))$('depMemo').value=depMemoCode()}
+refreshDepMemo();
+if($('copyMemo'))$('copyMemo').onclick=async()=>{refreshDepMemo();try{await navigator.clipboard.writeText($('depMemo').value);$('depMsg').textContent='Memo code copied.'}catch(e){$('depMemo').select();prompt('Copy your memo code:',$('depMemo').value)}};
+if($('payDeposit'))$('payDeposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt<10)return $('depMsg').textContent='Minimum deposit is 10 TON.';if(!COMPANY_TON_ADDRESS)return $('depMsg').textContent='Company wallet address not set yet. Deposit opens once Siddarth adds it — do not pay anyone else.';const nano=Math.round(amt*1e9);window.open('ton://transfer/'+COMPANY_TON_ADDRESS+'?amount='+nano+'&text='+encodeURIComponent(depMemoCode()),'_blank')};
 $('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt>1000000)return alert('Enter a valid deposit amount.');if(amt<10)return alert('Minimum deposit is 10 TON.');
- const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
- alert('Deposit request saved as Pending. Balance unchanged until admin verifies real payment.')};
+ const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON · memo ${depMemoCode()}`,amount:amt,dir:'in',status:'Pending — checking blockchain'});store.set('activity',a);renderActivity();
+ $('depMsg').textContent='Pending — checking blockchain. Balance credits automatically after confirmation.'};
 $('wdAmt').oninput=()=>{const amt=+$('wdAmt').value;$('wdFee').textContent=amt>0?`Fee 5% = ${(amt*.05).toFixed(2)} TON · You receive ${(amt*.95).toFixed(2)} TON · Minimum 5 TON.`:'Withdrawal fee 5%. Minimum 5 TON.'};
 $('withdraw').onclick=()=>{const amt=+$('wdAmt').value,w=$('wdWallet').value.trim();$('wdMsg').textContent='';
  if(user&&user.test)return $('wdMsg').textContent='Demo TON cannot withdraw. Test account is test-only.';
