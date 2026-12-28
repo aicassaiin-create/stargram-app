@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stargram — Daily Horoscope, Birth Chart &amp; Astrology Posters</title>
-  <meta name="description" content="Stargram Astrology: Personalized daily horoscopes, interactive natal birth chart wheel, zodiac compatibility, and shareable celestial posters.">
+  <title>Stargram — 100% Free Kundli, Panchang, Horoscope &amp; Sage Bot</title>
+  <meta name="description" content="Stargram Astrology: 100% free daily horoscopes, Free Kundli with Nakshatra & Mahadasha, Panchang, 36-Guna Kundli Matching, Tarot, Poster Studio, and 30-book Sage Bot.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23F4C414'/><text x='32' y='43' text-anchor='middle' font-size='34' fill='%231E2329'>✦</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,19 +21,21 @@
       <nav class="main-nav" aria-label="Primary navigation">
         <button type="button" class="nav-link active" data-view="horoscope" id="navHoroscope">Daily</button>
         <button type="button" class="nav-link" data-view="chart" id="navChart">Free Kundli</button>
-        <button type="button" class="nav-link" data-view="match" id="navMatch">Compatibility</button>
-        <button type="button" class="nav-link" data-view="poster" id="navPoster">Poster Studio</button>
+        <button type="button" class="nav-link" data-view="panchang" id="navPanchang">Panchang</button>
+        <button type="button" class="nav-link" data-view="match" id="navMatch">Kundli Match</button>
+        <button type="button" class="nav-link" data-view="tarot" id="navTarot">Free Tarot</button>
+        <button type="button" class="nav-link" data-view="poster" id="navPoster">Posters</button>
         <button type="button" class="nav-link" data-view="bot" id="navBot">Sage Bot</button>
       </nav>
-      <button type="button" class="btn-pro" id="openProModal">Stargram+</button>
+      <span class="free-badge" id="freeBadge">100% Free</span>
     </div>
   </header>
 
   <main id="top" class="container main-content">
     <section class="almanac-banner" aria-label="Today's celestial summary">
       <div class="almanac-meta">
-        <span class="eyebrow" id="todayDateLabel">CELESTIAL ALMANAC</span>
-        <h1 class="hero-title" id="heroHeadline">Align your day with the sky.</h1>
+        <span class="eyebrow" id="todayDateLabel">CELESTIAL ALMANAC · 100% FREE</span>
+        <h1 class="hero-title" id="heroHeadline">Free Kundli, Panchang &amp; Daily Horoscope.</h1>
         <p class="hero-sub" id="moonSummary">Calculating current lunar phase and planetary transit…</p>
       </div>
       <div class="almanac-pill-group">
@@ -51,7 +53,7 @@
     <!-- VIEW 1: DAILY HOROSCOPE -->
     <section class="view-section active" id="view-horoscope" aria-labelledby="navHoroscope">
       <div class="section-head">
-        <span class="eyebrow">12 ZODIAC SIGNS</span>
+        <span class="eyebrow">12 ZODIAC SIGNS · FREE DAILY READING</span>
         <h2>Daily Horoscope</h2>
       </div>
 
@@ -67,7 +69,7 @@
                 <p class="sign-meta" id="selectedSignMeta">Mar 21 – Apr 19 · Fire · Ruled by Mars</p>
               </div>
             </div>
-            <button type="button" class="btn-secondary" id="makeSignPosterBtn">Create Poster</button>
+            <button type="button" class="btn-secondary" id="makeSignPosterBtn">Create Free Poster</button>
           </div>
 
           <p class="reading-lead" id="dailyOverview"></p>
@@ -105,11 +107,11 @@
       </div>
     </section>
 
-    <!-- VIEW 2: BIRTH CHART -->
+    <!-- VIEW 2: FREE KUNDLI -->
     <section class="view-section" id="view-chart" aria-labelledby="navChart">
       <div class="section-head">
-        <span class="eyebrow">NATAL SNAPSHOT</span>
-        <h2>Birth Chart &amp; Big Three</h2>
+        <span class="eyebrow">JANMA KUNDLI · NAKSHATRA · MAHADASHA</span>
+        <h2>Free Kundli &amp; Birth Chart</h2>
       </div>
 
       <div class="chart-layout">
@@ -132,8 +134,8 @@
             <label for="birthCity">Birth City</label>
             <input type="text" id="birthCity" placeholder="e.g., Mumbai, IN" value="Mumbai, India" required>
           </div>
-          <button type="submit" class="btn-primary" id="calculateChartBtn">Calculate Natal Chart</button>
-          <p class="form-note">Saved locally in your browser so your chart stays ready when you return.</p>
+          <button type="submit" class="btn-primary" id="calculateChartBtn">Generate Free Kundli</button>
+          <p class="form-note">100% free forever. Saved locally in your browser.</p>
         </form>
 
         <div class="card chart-result" id="chartResultCard">
@@ -142,24 +144,29 @@
           </div>
           <div class="big-three-wrap">
             <div class="big-three-header">
-              <h3 id="chartOwnerTitle">Aarav's Natal Snapshot</h3>
+              <h3 id="chartOwnerTitle">Aarav's Free Kundli</h3>
               <span class="life-path-tag" id="lifePathBadge">Life Path —</span>
             </div>
             <div class="big-three-grid">
               <div class="planet-card">
-                <span class="planet-role">Sun Sign · Core</span>
+                <span class="planet-role">Sun Sign · Surya Rashi</span>
                 <strong id="chartSunSign">—</strong>
                 <p id="chartSunDesc"></p>
               </div>
               <div class="planet-card">
-                <span class="planet-role">Moon Sign · Inner</span>
+                <span class="planet-role">Moon Sign · Chandra Rashi</span>
                 <strong id="chartMoonSign">—</strong>
                 <p id="chartMoonDesc"></p>
               </div>
               <div class="planet-card">
-                <span class="planet-role">Rising · Ascendant</span>
+                <span class="planet-role">Rising · Lagna (Ascendant)</span>
                 <strong id="chartRisingSign">—</strong>
                 <p id="chartRisingDesc"></p>
+              </div>
+              <div class="planet-card">
+                <span class="planet-role">Janma Nakshatra &amp; Current Dasha</span>
+                <strong id="chartNakshatra">—</strong>
+                <p id="chartDashaDesc"></p>
               </div>
             </div>
             <div class="elements-bar-wrap" id="elementBalanceWrap"></div>
@@ -168,34 +175,76 @@
       </div>
     </section>
 
-    <!-- VIEW 3: COMPATIBILITY -->
+    <!-- VIEW 3: TODAY'S PANCHANG -->
+    <section class="view-section" id="view-panchang" aria-labelledby="navPanchang">
+      <div class="section-head">
+        <span class="eyebrow">DAILY VEDIC ALMANAC · FREE</span>
+        <h2>Today's Panchang &amp; Muhurta</h2>
+      </div>
+
+      <div class="panchang-grid" id="panchangGrid">
+        <article class="card panchang-card">
+          <span class="aspect-label">Tithi (Lunar Day)</span>
+          <strong class="panchang-val" id="panchangTithi">—</strong>
+          <p class="panchang-sub" id="panchangPaksha">—</p>
+        </article>
+        <article class="card panchang-card">
+          <span class="aspect-label">Vara (Day Ruler)</span>
+          <strong class="panchang-val" id="panchangVara">—</strong>
+          <p class="panchang-sub" id="panchangVaraTip">—</p>
+        </article>
+        <article class="card panchang-card">
+          <span class="aspect-label">Nakshatra (Moon Star)</span>
+          <strong class="panchang-val" id="panchangNakshatra">—</strong>
+          <p class="panchang-sub" id="panchangNakshatraLord">—</p>
+        </article>
+        <article class="card panchang-card">
+          <span class="aspect-label">Abhijit Muhurta (Auspicious)</span>
+          <strong class="panchang-val" id="panchangAbhijit">11:52 AM – 12:40 PM</strong>
+          <p class="panchang-sub">Best window for starting new tasks &amp; important calls.</p>
+        </article>
+        <article class="card panchang-card">
+          <span class="aspect-label">Rahu Kaal (Caution Window)</span>
+          <strong class="panchang-val" id="panchangRahu">—</strong>
+          <p class="panchang-sub">Avoid launching brand-new contracts during this slot.</p>
+        </article>
+        <article class="card panchang-card">
+          <span class="aspect-label">Daily Remedy &amp; Color</span>
+          <strong class="panchang-val" id="panchangColor">—</strong>
+          <p class="panchang-sub" id="panchangRemedy">—</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 4: KUNDLI MATCHING (36 GUNAS) -->
     <section class="view-section" id="view-match" aria-labelledby="navMatch">
       <div class="section-head">
-        <span class="eyebrow">SYNASTRY CHECK</span>
-        <h2>Zodiac Compatibility</h2>
+        <span class="eyebrow">ASHTAKOOTA MILAN · SYNASTRY · FREE</span>
+        <h2>Kundli Matching &amp; Compatibility</h2>
       </div>
 
       <div class="card match-card">
         <div class="match-selectors">
           <div class="field">
-            <label for="matchSignA">First Sign</label>
+            <label for="matchSignA">Partner 1 Sign</label>
             <select id="matchSignA"></select>
           </div>
           <div class="match-ampersand" aria-hidden="true">&amp;</div>
           <div class="field">
-            <label for="matchSignB">Second Sign</label>
+            <label for="matchSignB">Partner 2 Sign</label>
             <select id="matchSignB"></select>
           </div>
         </div>
 
         <div class="match-output" id="matchOutput">
           <div class="match-score-block">
-            <span class="eyebrow">HARMONY SCORE</span>
-            <div class="match-score" id="matchScoreValue">88%</div>
-            <span class="match-verdict" id="matchVerdict">Magnetic Alignment</span>
+            <span class="eyebrow">ASHTAKOOTA SCORE</span>
+            <div class="match-score" id="matchScoreValue">29.5 / 36</div>
+            <span class="match-verdict" id="matchVerdict">Highly Auspicious</span>
           </div>
           <div class="match-details">
             <p class="match-summary" id="matchSummary"></p>
+            <div class="guna-grid" id="gunaGrid"></div>
             <div class="match-columns">
               <div>
                 <span class="aspect-label">Natural Strengths</span>
@@ -211,10 +260,39 @@
       </div>
     </section>
 
-    <!-- VIEW 4: POSTER STUDIO -->
+    <!-- VIEW 5: FREE TAROT -->
+    <section class="view-section" id="view-tarot" aria-labelledby="navTarot">
+      <div class="section-head">
+        <span class="eyebrow">DAILY GUIDANCE · YES / NO · FREE</span>
+        <h2>Free Tarot Card Pull</h2>
+      </div>
+
+      <div class="tarot-layout">
+        <div class="card tarot-controls">
+          <div class="field">
+            <label for="tarotQuestion">Focus Question (Optional)</label>
+            <input type="text" id="tarotQuestion" placeholder="e.g., Should I take this new opportunity?">
+          </div>
+          <button type="button" class="btn-primary full-width" id="drawTarotBtn">Draw a Free Card</button>
+          <p class="form-note">Major Arcana guidance for reflection, clarity, and daily decisions.</p>
+        </div>
+
+        <article class="card tarot-result" id="tarotResultCard">
+          <div class="tarot-badge-row">
+            <span class="life-path-tag" id="tarotAnswerTag">YES / ALIGNED</span>
+            <span class="eyebrow" id="tarotNumeral">ARCANA I</span>
+          </div>
+          <h3 id="tarotCardName">The Sun</h3>
+          <p class="tarot-keywords" id="tarotKeywords">Vitality · Clarity · Success · Warmth</p>
+          <p id="tarotMeaning">A period of clear visibility and honest momentum. Step forward with confidence and share your work openly.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 6: POSTER STUDIO (100% FREE, NO WATERMARK) -->
     <section class="view-section" id="view-poster" aria-labelledby="navPoster">
       <div class="section-head">
-        <span class="eyebrow">SHAREABLE ART</span>
+        <span class="eyebrow">FREE HD DOWNLOAD · NO WATERMARK</span>
         <h2>Astrology Poster Studio</h2>
       </div>
 
@@ -227,9 +305,9 @@
           <div class="field">
             <label for="posterThemeSelect">Editorial Theme</label>
             <select id="posterThemeSelect">
-              <option value="parchment">Almanac Parchment</option>
+              <option value="parchment">Yellow &amp; White Almanac</option>
               <option value="observatory">Midnight Observatory</option>
-              <option value="solar">Burnished Solar</option>
+              <option value="solar">Warm Solar Gold</option>
             </select>
           </div>
           <div class="field">
@@ -237,10 +315,10 @@
             <input type="text" id="posterCustomNote" maxlength="90" placeholder="Write a short mantra or leave today's">
           </div>
           <div class="poster-actions">
-            <button type="button" class="btn-primary" id="downloadPosterBtn">Download PNG Poster</button>
+            <button type="button" class="btn-primary" id="downloadPosterBtn">Download Free PNG Poster</button>
             <button type="button" class="btn-secondary" id="copyCaptionBtn">Copy Share Caption</button>
           </div>
-          <p class="form-note" id="posterStatusNote">Sized 1080×1350 for Instagram, WhatsApp Status &amp; Telegram.</p>
+          <p class="form-note" id="posterStatusNote">100% free HD poster for Instagram, WhatsApp Status &amp; Telegram.</p>
         </div>
 
         <div class="card poster-preview-wrap">
@@ -249,10 +327,10 @@
       </div>
     </section>
 
-    <!-- VIEW 5: CLASSICAL SAGE BOT -->
+    <!-- VIEW 7: CLASSICAL SAGE BOT -->
     <section class="view-section" id="view-bot" aria-labelledby="navBot">
       <div class="section-head">
-        <span class="eyebrow">30 CLASSICAL BOOKS · GROUNDED ORACLE</span>
+        <span class="eyebrow">30 CLASSICAL BOOKS · 100% FREE</span>
         <h2>Stargram Sage Bot</h2>
       </div>
 
@@ -302,39 +380,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Stargram Astrology · Celestial Almanac &amp; Poster Studio</span>
+      <span>Stargram Astrology · 100% Free Kundli, Panchang, Tarot &amp; Classical Sage</span>
       <span>For reflection &amp; entertainment</span>
     </div>
   </footer>
-
-  <!-- STARGRAM+ PRO MODAL -->
-  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle" hidden>
-    <div class="modal-card">
-      <button type="button" class="modal-close" id="closeProModal" aria-label="Close modal">×</button>
-      <span class="eyebrow">STARGRAM+ MEMBERSHIP</span>
-      <h2 id="proModalTitle">Unlock Full Celestial Reports</h2>
-      <p class="modal-lead">Turn daily curiosity into a personal cosmic guide—built for web and Telegram Mini App monetization.</p>
-      <ul class="pro-features">
-        <li>Full 12-month planetary transit &amp; Dasha timeline</li>
-        <li>Detailed Birth Chart &amp; Synastry PDF downloads</li>
-        <li>Watermark-free 4K Astrology Posters</li>
-        <li>Priority daily alerts on WhatsApp or Telegram</li>
-      </ul>
-      <div class="pro-pricing">
-        <div class="price-option">
-          <span class="price-plan">Monthly</span>
-          <strong>₹199 / mo</strong>
-          <small>or 120 Telegram Stars</small>
-        </div>
-        <div class="price-option featured">
-          <span class="price-plan">Annual Almanac</span>
-          <strong>₹1,499 / yr</strong>
-          <small>Save 37% · Best value</small>
-        </div>
-      </div>
-      <button type="button" class="btn-primary full-width" id="proDemoBtn">Preview Pro Experience (Free Demo)</button>
-    </div>
-  </div>
 
   <script src="books_corpus.js"></script>
   <script src="app.js"></script>

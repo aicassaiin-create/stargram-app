@@ -427,7 +427,20 @@ function calculateAndRenderChart(save = false) {
 
   const lifePath = calcLifePath(dateStr);
 
-  document.getElementById("chartOwnerTitle").textContent = `${name}'s Natal Snapshot`;
+  const nakshatras = [
+    ["Ashwini", "Ketu"], ["Bharani", "Venus"], ["Krittika", "Sun"], ["Rohini", "Moon"],
+    ["Mrigashira", "Mars"], ["Ardra", "Rahu"], ["Punarvasu", "Jupiter"], ["Pushya", "Saturn"],
+    ["Ashlesha", "Mercury"], ["Magha", "Ketu"], ["Purva Phalguni", "Venus"], ["Uttara Phalguni", "Sun"],
+    ["Hasta", "Moon"], ["Chitra", "Mars"], ["Swati", "Rahu"], ["Vishakha", "Jupiter"],
+    ["Anuradha", "Saturn"], ["Jyeshtha", "Mercury"], ["Mula", "Ketu"], ["Purva Ashadha", "Venus"],
+    ["Uttara Ashadha", "Sun"], ["Shravana", "Moon"], ["Dhanishta", "Mars"], ["Shatabhisha", "Rahu"],
+    ["Purva Bhadrapada", "Jupiter"], ["Uttara Bhadrapada", "Saturn"], ["Revati", "Mercury"]
+  ];
+  const nakIdx = Math.floor((((daysSince % 27.32166) + 27.32166) % 27.32166) / (27.32166 / 27));
+  const [nakName, dashaLord] = nakshatras[nakIdx % 27];
+  const pada = (Math.floor(daysSince * 4) % 4) + 1;
+
+  document.getElementById("chartOwnerTitle").textContent = `${name}'s Free Kundli`;
   document.getElementById("lifePathBadge").textContent = `Life Path ${lifePath}`;
   document.getElementById("chartSunSign").textContent = `${sunSign.glyph} ${sunSign.name}`;
   document.getElementById("chartSunDesc").textContent = sunSign.trait;
@@ -437,6 +450,9 @@ function calculateAndRenderChart(save = false) {
   document.getElementById("chartRisingSign").textContent = `${risingSign.glyph} ${risingSign.name}`;
   document.getElementById("chartRisingDesc").textContent =
     `First impression in ${city}: ${risingSign.modality.toLowerCase()} ${risingSign.element.toLowerCase()} presence.`;
+  document.getElementById("chartNakshatra").textContent = `${nakName} (Pada ${pada})`;
+  document.getElementById("chartDashaDesc").textContent =
+    `Nakshatra Lord: ${dashaLord} · Vimshottari cycle begins under ${dashaLord} influence.`;
 
   const counts = { Fire: 1, Earth: 1, Air: 1, Water: 1 };
   counts[sunSign.element] += 2;
@@ -474,7 +490,7 @@ function initBirthChart() {
   calculateAndRenderChart(false);
 }
 
-/* Compatibility */
+/* Compatibility (36-Guna Ashtakoota Milan) */
 function populateSignSelect(selectEl, defaultId) {
   selectEl.innerHTML = "";
   ZODIAC.forEach((s) => {
@@ -499,24 +515,34 @@ function renderCompatibility() {
     Water: ["Water", "Earth"]
   };
 
-  let base = 70;
-  if (a.id === b.id) base = 84;
-  else if (a.element === b.element) base = 91;
-  else if (complementary[a.element].includes(b.element)) base = 86;
-  else base = 72;
+  const sameEl = a.element === b.element;
+  const compEl = complementary[a.element].includes(b.element);
+  const seed = hashString(`${a.id}-${b.id}`);
 
-  const jitter = hashString(`${a.id}-${b.id}`) % 8;
-  const score = Math.min(98, base + jitter);
+  const kootas = [
+    { name: "Varna", max: 1, val: sameEl || compEl ? 1 : seed % 2 },
+    { name: "Vashya", max: 2, val: sameEl ? 2 : compEl ? 1.5 : 1 },
+    { name: "Tara", max: 3, val: 1.5 + (seed % 4) * 0.5 },
+    { name: "Yoni", max: 4, val: 2 + ((seed >> 2) % 3) },
+    { name: "Graha Maitri", max: 5, val: sameEl ? 5 : compEl ? 4 : 2.5 },
+    { name: "Gana", max: 6, val: sameEl ? 6 : compEl ? 5 : 3 },
+    { name: "Bhakoot", max: 7, val: compEl ? 7 : 3.5 },
+    { name: "Nadi", max: 8, val: a.id === b.id ? 4 : 8 }
+  ];
 
-  let verdict = "Dynamic Contrast";
-  if (score >= 90) verdict = "Effortless Resonance";
-  else if (score >= 82) verdict = "Magnetic Alignment";
-  else if (score >= 76) verdict = "Balanced Curiosity";
+  const totalGuna = kootas.reduce((acc, k) => acc + k.val, 0);
+  let verdict = "Moderate Match (Needs Care)";
+  if (totalGuna >= 28) verdict = "Highly Auspicious Milan";
+  else if (totalGuna >= 22) verdict = "Strong & Harmonious";
+  else if (totalGuna >= 18) verdict = "Workable Alignment";
 
-  document.getElementById("matchScoreValue").textContent = `${score}%`;
+  document.getElementById("matchScoreValue").textContent = `${totalGuna} / 36`;
   document.getElementById("matchVerdict").textContent = verdict;
   document.getElementById("matchSummary").textContent =
-    `${a.name} (${a.element}) and ${b.name} (${b.element}) create a ${verdict.toLowerCase()} pairing ruled by ${a.ruler} and ${b.ruler}.`;
+    `${a.name} (${a.element}) and ${b.name} (${b.element}) score ${totalGuna} out of 36 Gunas—a ${verdict.toLowerCase()} ruled by ${a.ruler} and ${b.ruler}.`;
+  document.getElementById("gunaGrid").innerHTML = kootas
+    .map((k) => `<div class="guna-chip"><span>${k.name}</span><strong>${k.val} / ${k.max}</strong></div>`)
+    .join("");
   document.getElementById("matchStrengths").textContent =
     `${a.name}'s ${a.modality.toLowerCase()} drive pairs naturally with ${b.name}'s ${b.element.toLowerCase()} perspective when you share clear goals.`;
   document.getElementById("matchChallenges").textContent =
@@ -637,9 +663,7 @@ function renderPoster() {
 
   ctx.fillStyle = theme.muted;
   ctx.font = "600 15px 'Plus Jakarta Sans', sans-serif";
-  const footerText = state.proPreview
-    ? `LUCKY ${reading.luckyNumber}  ·  ${reading.luckyColor.toUpperCase()}  ·  STARGRAM+`
-    : `LUCKY ${reading.luckyNumber}  ·  ${reading.luckyColor.toUpperCase()}  ·  STARGRAM.APP`;
+  const footerText = `LUCKY ${reading.luckyNumber}  ·  ${reading.luckyColor.toUpperCase()}  ·  STARGRAM FREE`;
   ctx.fillText(footerText, w / 2, h - 68);
 }
 
@@ -657,7 +681,7 @@ function initPosterStudio() {
     link.download = `stargram-${selectEl.value}-poster.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-    document.getElementById("posterStatusNote").textContent = "Poster PNG downloaded.";
+    document.getElementById("posterStatusNote").textContent = "Free HD Poster PNG downloaded.";
   });
 
   document.getElementById("copyCaptionBtn").addEventListener("click", async () => {
@@ -675,24 +699,82 @@ function initPosterStudio() {
   renderPoster();
 }
 
-/* Stargram+ Modal */
-function initProModal() {
-  const modal = document.getElementById("proModal");
-  document.getElementById("openProModal").addEventListener("click", () => {
-    modal.hidden = false;
-  });
-  document.getElementById("closeProModal").addEventListener("click", () => {
-    modal.hidden = true;
-  });
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.hidden = true;
-  });
-  document.getElementById("proDemoBtn").addEventListener("click", () => {
-    state.proPreview = true;
-    modal.hidden = true;
-    document.getElementById("openProModal").textContent = "Stargram+ Active";
-    renderPoster();
-  });
+/* Today's Panchang */
+function initPanchang() {
+  const now = new Date();
+  const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+  const synodic = 29.53058867;
+  const diffDays = (now.getTime() - knownNewMoon.getTime()) / 86400000;
+  const age = ((diffDays % synodic) + synodic) % synodic;
+  const tithiNum = Math.floor(age / (synodic / 30)) + 1;
+  const paksha = tithiNum <= 15 ? "Shukla Paksha (Waxing)" : "Krishna Paksha (Waning)";
+  const tithiNames = [
+    "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami",
+    "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami",
+    "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima / Amavasya"
+  ];
+  const tithiName = tithiNames[(tithiNum - 1) % 15];
+
+  const varas = [
+    { day: "Ravivara (Sunday)", ruler: "Sun · Vitality & Leadership", rahu: "04:30 PM – 06:00 PM", color: "Gold / Saffron", tip: "Offer gratitude at sunrise; good for planning." },
+    { day: "Somavara (Monday)", ruler: "Moon · Mind & Peace", rahu: "07:30 AM – 09:00 AM", color: "Ivory / Silver", tip: "Stay hydrated; focus on family & creative flow." },
+    { day: "Mangalvara (Tuesday)", ruler: "Mars · Courage & Action", rahu: "03:00 PM – 04:30 PM", color: "Warm Coral / Red", tip: "Clear pending tasks and physical exercise." },
+    { day: "Budhavara (Wednesday)", ruler: "Mercury · Trade & Intellect", rahu: "12:00 PM – 01:30 PM", color: "Emerald / Sage", tip: "Ideal for writing, accounting, and negotiations." },
+    { day: "Guruvara (Thursday)", ruler: "Jupiter · Wisdom & Growth", rahu: "01:30 PM – 03:00 PM", color: "Bright Yellow", tip: "Best day for learning, mentoring, and investments." },
+    { day: "Shukravara (Friday)", ruler: "Venus · Harmony & Art", rahu: "10:30 AM – 12:00 PM", color: "Cream / White", tip: "Nurture relationships, design, and rest." },
+    { day: "Shanivara (Saturday)", ruler: "Saturn · Discipline & Service", rahu: "09:00 AM – 10:30 AM", color: "Deep Navy / Slate", tip: "Serve others, organize, and honor commitments." }
+  ];
+  const v = varas[now.getDay()];
+
+  const nakshatras = [
+    "Ashwini (Ketu)", "Bharani (Venus)", "Krittika (Sun)", "Rohini (Moon)",
+    "Mrigashira (Mars)", "Ardra (Rahu)", "Punarvasu (Jupiter)", "Pushya (Saturn)",
+    "Ashlesha (Mercury)", "Magha (Ketu)", "Purva Phalguni (Venus)", "Uttara Phalguni (Sun)",
+    "Hasta (Moon)", "Chitra (Mars)", "Swati (Rahu)", "Vishakha (Jupiter)",
+    "Anuradha (Saturn)", "Jyeshtha (Mercury)", "Mula (Ketu)", "Purva Ashadha (Venus)",
+    "Uttara Ashadha (Sun)", "Shravana (Moon)", "Dhanishta (Mars)", "Shatabhisha (Rahu)",
+    "Purva Bhadrapada (Jupiter)", "Uttara Bhadrapada (Saturn)", "Revati (Mercury)"
+  ];
+  const nakIdx = Math.floor((((diffDays % 27.32166) + 27.32166) % 27.32166) / (27.32166 / 27));
+
+  document.getElementById("panchangTithi").textContent = `${tithiName} (Day ${((tithiNum - 1) % 15) + 1})`;
+  document.getElementById("panchangPaksha").textContent = paksha;
+  document.getElementById("panchangVara").textContent = v.day;
+  document.getElementById("panchangVaraTip").textContent = v.ruler;
+  document.getElementById("panchangNakshatra").textContent = nakshatras[nakIdx % 27].split(" (")[0];
+  document.getElementById("panchangNakshatraLord").textContent = `Ruled by ${nakshatras[nakIdx % 27].split(" (")[1].replace(")", "")}`;
+  document.getElementById("panchangRahu").textContent = v.rahu;
+  document.getElementById("panchangColor").textContent = v.color;
+  document.getElementById("panchangRemedy").textContent = v.tip;
+}
+
+/* Free Tarot */
+const TAROT_DECK = [
+  { num: "ARCANA I", name: "The Magician", answer: "YES · TAKE ACTION", keys: "Skill · Initiative · Focus", meaning: "You already hold the tools needed. Move from planning into a concrete first step today." },
+  { num: "ARCANA III", name: "The Empress", answer: "YES · ABUNDANCE", keys: "Growth · Nurturing · Creativity", meaning: "Projects and relationships flourish with patience, warmth, and steady care." },
+  { num: "ARCANA VI", name: "The Lovers", answer: "YES · ALIGNMENT", keys: "Choice · Harmony · Values", meaning: "Choose what aligns with your deeper values rather than short-term convenience." },
+  { num: "ARCANA VII", name: "The Chariot", answer: "YES · MOMENTUM", keys: "Drive · Direction · Victory", meaning: "Keep both hands on the reins—disciplined focus carries you past obstacles." },
+  { num: "ARCANA IX", name: "The Hermit", answer: "PAUSE · REFLECT", keys: "Wisdom · Solitude · Clarity", meaning: "Step back from outside noise. The right answer emerges in quiet reflection." },
+  { num: "ARCANA X", name: "Wheel of Fortune", answer: "SHIFTING · STAY READY", keys: "Cycles · Timing · Opportunity", meaning: "A turning point is underway. Stay adaptable and welcome unexpected openings." },
+  { num: "ARCANA XVII", name: "The Star", answer: "YES · HOPE & HEALING", keys: "Renewal · Inspiration · Trust", meaning: "A calm, encouraging sign that your long-term path is clearing." },
+  { num: "ARCANA XIX", name: "The Sun", answer: "YES · CLEAR SUCCESS", keys: "Vitality · Clarity · Warmth", meaning: "A period of clear visibility and honest momentum. Step forward openly." }
+];
+
+function initTarot() {
+  const btn = document.getElementById("drawTarotBtn");
+  const draw = () => {
+    const q = document.getElementById("tarotQuestion").value.trim();
+    const idx = Math.floor(Math.random() * TAROT_DECK.length);
+    const card = TAROT_DECK[idx];
+    document.getElementById("tarotAnswerTag").textContent = card.answer;
+    document.getElementById("tarotNumeral").textContent = card.num;
+    document.getElementById("tarotCardName").textContent = card.name;
+    document.getElementById("tarotKeywords").textContent = card.keys;
+    document.getElementById("tarotMeaning").textContent = q
+      ? `For “${q}”: ${card.meaning}`
+      : card.meaning;
+  };
+  btn.addEventListener("click", draw);
 }
 
 /* Classical Sage Bot (Grounded in 30 Historical Books) */
@@ -880,8 +962,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderZodiacStrip();
   renderDailyReading();
   initBirthChart();
+  initPanchang();
   initCompatibility();
+  initTarot();
   initPosterStudio();
   initSageBot();
-  initProModal();
 });
