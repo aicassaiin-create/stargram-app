@@ -61,7 +61,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 27 Dec 9:40</span></p>
+<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 9:58</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -97,6 +97,13 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="glass">
 <h2>🖼️ Create a poster ad</h2>
 <p class="sub">Add your poster headline, poster text and redirect link. The poster is verified first in the Diary Panel — nothing unverified ever goes live.</p>
+<h3>Upload poster image</h3>
+<p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
+<input type="file" id="posterFile" accept="image/*,.heic,.heif">
+<div class="err" id="posterMsg" role="status"></div>
+<h3>Review your poster</h3>
+<canvas id="posterCanvas" width="1080" height="675"></canvas>
+<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
 <label class="fl">Campaign title<input id="adTitle" placeholder="e.g. Festive Fashion Sale"></label>
 <label class="fl">Poster headline (big text on poster)<input id="adHeadline" placeholder="e.g. Festive Sale — Up To 50% Off!"></label>
 <label class="fl">Poster button text<input id="adButton" value="Shop Now"></label>
@@ -105,12 +112,6 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <label class="fl">Category<select id="adCategory"><option>Shopping</option><option>Education</option><option>Food</option><option>Beauty</option><option>Services</option><option>Other</option></select></label>
 </div>
 <label class="fl">Redirect link — poster click opens this<input id="adLink" value="https://t.me/"></label>
-<h3>Poster image — resizer</h3>
-<p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
-<input type="file" id="posterFile" accept="image/*,.heic,.heif">
-<div class="err" id="posterMsg" role="status"></div>
-<canvas id="posterCanvas" width="1080" height="675"></canvas>
-<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
 <label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" step="any" value="10"></label>
 <label class="fl">Pay per click (TON) — you choose<select id="adRate"><option value="0.01">0.01 TON per click</option><option value="0.02">0.02 TON per click</option><option value="0.03">0.03 TON per click</option><option value="0.04">0.04 TON per click</option><option value="0.05">0.05 TON per click</option><option value="0.10">0.10 TON per click</option><option value="custom">Custom amount…</option></select></label>
 <label class="fl hidden" id="adRateCustomWrap">Custom per click (TON)<input id="adRateCustom" type="number" min="0.001" step="any" placeholder="e.g. 0.02"></label>
@@ -214,12 +215,25 @@ function renderAds(){const ads=[...store.get('myads',[]),...demoAds];
 window.pauseAd=(i,btn)=>{const live=$('live-'+i);const paused=btn.textContent.trim()==='Pause poster';
  btn.textContent=paused?'Resume poster':'Pause poster';
  if(live)live.innerHTML=paused?'<span style="color:#f59e0b">●</span> Paused':'<span class="livedot">●</span> Live'};
+window.copyAndShare=async(text,url,title)=>{
+ let copied=false;
+ try{const cp=navigator.clipboard&&navigator.clipboard.writeText(text);if(cp){cp.then(()=>{copied=true}).catch(()=>{})}}catch(e){}
+ try{
+  if(navigator.share){await navigator.share({title:title||'Stargram',text:text,url:url});return 'shared'}
+ }catch(e){if(e&&e.name==='AbortError')return 'cancelled'}
+ const shareUrl='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
+ try{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink(shareUrl);return 'shared'}
+ }catch(e){}
+ window.open(shareUrl,'_blank');
+ return 'shared'};
 window.shareAd=async i=>{const a=window._ads[i];const ref=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';
  const text=`${a.title}\n${a.link}${a.link.includes('?')?'&':'?'}ref=${encodeURIComponent(ref)}`;
- try{await navigator.clipboard.writeText(text);alert('Share post copied. Paste it in Telegram with the poster.')}catch(e){prompt('Copy your share post:',text)}};
+ const url=a.link+(a.link.includes('?')?'&':'?')+'ref='+encodeURIComponent(ref);await copyAndShare(text,url,a.title)};
 window.sharePinned=async()=>{const ref=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';
  const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
- try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
+ await copyAndShare(text,'https://t.me/StargramAdsBot?ref='+encodeURIComponent(ref),'Share Stargram and get 20% commission')};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
  $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}${user.invitedBy?' · Invited by @'+user.invitedBy:(user.invitedByCode?' · Invited via share link':'')}`:'';
  if(user){$('bal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
@@ -328,9 +342,7 @@ function renderVault(){if(!$('vaultReserve'))return;
  $('vaultReserve').textContent=reserve+' TON';
  $('vaultOwed').textContent=owed+' TON';
  if($('vaultUpdated'))$('vaultUpdated').textContent=new Date().toLocaleString();$('vaultCoverage').textContent=owed>0?Math.round(reserve/owed*100)+'%':'— (nothing owed)'}
-$('copyAffiliate').onclick=async()=>{const link=affiliateLink();$('affLink').value=link;
- try{await navigator.clipboard.writeText(link);$('affMsg').textContent='Affiliate link copied.'}
- catch(e){$('affLink').select();prompt('Copy your affiliate link:',link)}};
+$('copyAffiliate').onclick=async()=>{const link=affiliateLink();$('affLink').value=link;$('affMsg').textContent='Link copied — opening share…';await copyAndShare('Share Stargram and get 20% commission\n'+link,link,'Share Stargram and get 20% commission')};
 function renderActivity(){let a=store.get('activity',[]);
  if(user&&user.test&&!a.some(x=>x.demoSeed))a=[...a,{label:'Demo TON (TEST ONLY)',amount:100,dir:'in',status:'Verified',demoSeed:true}];
  const amt=x=>+(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0;
