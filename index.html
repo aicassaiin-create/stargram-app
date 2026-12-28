@@ -83,7 +83,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
-<header class="glass"><div class="headrow"><span class="starcircle" id="logo">★</span><div><h1>Stargram</h1><div id="who" class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</div></div><button id="logout" class="hidden" type="button">Log out</button></div>
+<header class="glass"><div class="headrow"><span class="starcircle" id="logo">★</span><div><h1>Stargram</h1><div id="who" class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</div></div><span id="topWallet" class="badge hidden" style="margin-left:auto;font-size:15px;padding:10px 14px">💎 <b id="topWalletBal">0 TON</b></span><button id="logout" class="hidden" type="button">Log out</button></div>
 <p><span class="badge" id="versionBadge">Yesterday style</span></p></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -258,8 +258,8 @@ window.sharePinned=async()=>{const ref=user?(user.affiliateCode||ensureAffiliate
  const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
  try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
- $('who').textContent=user?`Hi ${user.username}`:'Poster ads for Telegram. Share a poster, earn per verified click.';$('logout').classList.toggle('hidden',!user);
- if(user){$('bal').textContent=realBalance()+' TON';if($('walletBal'))$('walletBal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
+ $('who').textContent=user?`Hi ${user.username}`:'Poster ads for Telegram. Share a poster, earn per verified click.';$('logout').classList.toggle('hidden',!user);$('topWallet').classList.toggle('hidden',!user);
+ if(user){$('bal').textContent=realBalance()+' TON';if($('walletBal'))$('walletBal').textContent=realBalance()+' TON';$('topWalletBal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
 function realBalance(){return user?+store.get('balance_'+user.username,0)||0:0}
 function setMode(m){mode=m;
  $('authTitle').textContent=m==='login'?'Log in':'Register';
