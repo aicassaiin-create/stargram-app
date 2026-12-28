@@ -61,7 +61,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
 <header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
 <p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 9:58</span></p>
+<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 28 Dec 9:59</span></p>
 <div id="who" class="sub"></div></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
@@ -115,8 +115,8 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" step="any" value="10"></label>
 <label class="fl">Pay per click (TON) — you choose<select id="adRate"><option value="0.01">0.01 TON per click</option><option value="0.02">0.02 TON per click</option><option value="0.03">0.03 TON per click</option><option value="0.04">0.04 TON per click</option><option value="0.05">0.05 TON per click</option><option value="0.10">0.10 TON per click</option><option value="custom">Custom amount…</option></select></label>
 <label class="fl hidden" id="adRateCustomWrap">Custom per click (TON)<input id="adRateCustom" type="number" min="0.001" step="any" placeholder="e.g. 0.02"></label>
-<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get</span><b>1,000 clicks</b></div>
-<p class="sub" id="clicksFormula" style="margin-top:-4px">At 0.01 TON per click. Clicks = budget ÷ rate.</p>
+<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get</span><b>900 clicks</b></div>
+<p class="sub" id="clicksFormula" style="margin-top:-4px">10% platform fee deducted first: 10 TON − 1 TON fee = 9 TON for clicks. At 0.01 TON per click = 900 clicks.</p>
 <label class="fl">Schedule start<input id="adStart" type="datetime-local"></label>
 <label class="fl">Schedule end<input id="adEnd" type="datetime-local"></label>
 <button id="createAd" style="width:100%">Submit ad for review</button>
@@ -301,7 +301,7 @@ $('posterFile').onchange=async e=>{const input=e.target;const f=input.files&&inp
 $('downloadPoster').onclick=()=>{const a=document.createElement('a');a.download='stargram-poster-1080x675.jpg';
  a.href=$('posterCanvas').toDataURL('image/jpeg',.92);a.click()};
 function adRateValue(){return $('adRate').value==='custom'?(parseFloat($('adRateCustom').value)||0):parseFloat($('adRate').value)}
-function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const clicks=rate>0?Math.floor(bud/rate):0;$('clicksEstimate').innerHTML='<span>You will get</span><b>'+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('At '+rate+' TON per click. Clicks = budget ÷ rate.'):'Enter a per-click amount above 0.'}
+function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const fee=bud*0.10,forClicks=bud-fee;const clicks=rate>0?Math.floor(forClicks/rate):0;$('clicksEstimate').innerHTML='<span>You will get</span><b>'+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('10% platform fee deducted first: '+bud+' TON − '+fee.toFixed(2)+' TON fee = '+forClicks.toFixed(2)+' TON for clicks. At '+rate+' TON per click = '+clicks.toLocaleString()+' clicks.'):'Enter a per-click amount above 0.'}
 $('adBudget').addEventListener('input',updateClicksEstimate);$('adRate').addEventListener('change',updateClicksEstimate);$('adRateCustom').addEventListener('input',updateClicksEstimate);updateClicksEstimate();
 $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value,st=$('adStart').value,en=$('adEnd').value,hl=$('adHeadline').value.trim(),bt=$('adButton').value.trim()||'Shop Now',cat=$('adCategory').value;
  if(!t||!hl||!b||!/^https:\/\/\S+/.test(l)||l==='https://t.me/')return $('advMsg').textContent='Fill campaign title, poster headline, brand and a full https:// redirect link.';
@@ -309,7 +309,7 @@ $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').valu
  const rate=adRateValue();if(!(rate>0))return $('advMsg').textContent='Enter a per-click amount above 0 TON.';
  if(!st||!en)return $('advMsg').textContent='Pick schedule start and end date/time.';
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
- const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud/rate),link:l,img:posterData,start:st,end:en});
+ const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor((bud*0.9)/rate),platformFee:(bud*0.1)+' TON',budgetForClicks:(bud*0.9)+' TON',link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
 function affiliateLink(){const code=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';return 'https://t.me/StargramAdsBot?ref='+encodeURIComponent(code)}
 function activityAmount(x){return +(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0}
