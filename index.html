@@ -54,15 +54,37 @@ button.outline{background:#fff;color:#1479b8;border:1.5px solid #bfe0f2;box-shad
 .rulesbox{background:#fff;border-radius:20px;padding:16px;color:#1479b8;font-weight:600;line-height:1.5;margin:14px 0}
 #authBtn{border-radius:999px;padding:16px;font-size:17px;background:linear-gradient(135deg,#1d9bf0,#1593dd)}
 
+
+body{background:linear-gradient(180deg,#79c7f2 0,#a9def8 220px,#dff4fe 60%,#eef9ff)}
+.wrap{padding:18px 14px 28px}
+header.glass{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:6px 2px 2px}
+.headrow{display:flex;align-items:center;gap:12px}
+.starcircle{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#1d9bf0,#1593dd);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;cursor:pointer;box-shadow:0 8px 20px rgba(21,147,221,.35)}
+header h1{font-size:27px}header .sub{font-size:15px;margin:2px 0 0}
+#logout{margin-left:auto;background:rgba(255,255,255,.92);color:#1479b8;border-radius:999px;padding:12px 20px;box-shadow:none}
+.tabs{background:transparent;border:0;backdrop-filter:none;padding:0;gap:10px;top:8px}
+.tabs button{background:rgba(255,255,255,.92);color:#0f5e8c;border-radius:20px;padding:15px 4px;font-size:15px;box-shadow:0 6px 16px rgba(70,150,210,.15)}
+.tabs button.on{background:linear-gradient(135deg,#1d9bf0,#1593dd);color:#fff}
+.glass{border-radius:32px;background:rgba(243,251,255,.92)}
+button{border-radius:999px;background:linear-gradient(135deg,#1d9bf0,#1593dd)}
+input,select,textarea{border-radius:20px;padding:16px 18px}
+.walletcard,.diarycard{text-align:left}
+.walletcard .big{font-size:36px;font-weight:800;margin:2px 0 14px}
+.diarycard{text-align:center;padding:30px 22px}
+.diarycard .book{font-size:64px;line-height:1}
+.diarycard h2{font-size:30px;margin:14px 0 8px}
+.summarybox{background:#fff;border-radius:22px;padding:18px;font-weight:700;line-height:1.45;margin:14px 0}
+.summarybox .sub{font-weight:500}
+.emptycard{background:rgba(240,250,255,.92);border-radius:26px;padding:22px;color:#5b7d9c}
+.previewcard{background:#fff;border-radius:26px;padding:14px;box-shadow:0 10px 28px rgba(70,150,210,.16)}
+.previewcard img{width:100%;border-radius:18px;display:block;background:#dff3fe}
 /* Screen lock: page text/images are not editable or selectable; form fields stay usable. */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 img,canvas{-webkit-user-drag:none;user-drag:none}
 </style></head><body><div class="wrap">
-<header class="glass"><h1><span class="star" id="logo">★</span> Stargram</h1>
-<p class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</p>
-<p><span class="badge">Web version</span> <span class="badge" id="versionBadge">New 27 Dec 9:40</span></p>
-<div id="who" class="sub"></div></header>
+<header class="glass"><div class="headrow"><span class="starcircle" id="logo">★</span><div><h1>Stargram</h1><div id="who" class="sub">Poster ads for Telegram. Share a poster, earn per verified click.</div></div><button id="logout" class="hidden" type="button">Log out</button></div>
+<p><span class="badge" id="versionBadge">Yesterday style</span></p></header>
 
 <section id="auth" class="glass" style="margin-top:14px">
 <div class="pilltoggle"><button id="tabLogin" class="on" type="button">Log in</button><button id="tabRegister" type="button">Register</button></div>
@@ -77,7 +99,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 
 <main id="app" class="hidden">
 <nav class="tabs hidden" id="tabs">
-<button data-tab="get" class="on">Get Link</button><button data-tab="adv">Advertiser</button><button data-tab="diary">Diary</button>
+<button data-tab="get" class="on">🔗 Get Link</button><button data-tab="adv">📣 Advertiser</button><button data-tab="diary">📓 Diary Panel</button>
 </nav>
 
 <section id="tab-get" style="margin-top:14px"><div class="glass"><h2>Get Link</h2>
@@ -97,6 +119,12 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="glass">
 <h2>🖼️ Create a poster ad</h2>
 <p class="sub">Add your poster headline, poster text and redirect link. The poster is verified first in the Diary Panel — nothing unverified ever goes live.</p>
+<p class="sub">1. Choose a poster photo. 2. It is auto-resized to exactly <b>1080×675</b>.<br>3. Only the resized photo is uploaded when you send the ad.</p>
+<label class="fl">Choose poster photo</label>
+<input type="file" id="posterFile" accept="image/*,.heic,.heif">
+<div class="err" id="posterMsg" role="status"></div>
+<canvas id="posterCanvas" width="1080" height="675"></canvas>
+<p class="sub">Full photo inside — nothing cut, no stretch. Empty sides fill with a blurred copy of your photo. This exact resized photo is what gets uploaded.</p><div class="row"><button class="outline" type="button" onclick="document.getElementById('posterFile').click()">Replace photo — resizer runs again</button><button class="outline" id="downloadPoster" type="button">Download / Save resized 1080×675</button></div>
 <label class="fl">Campaign title<input id="adTitle" placeholder="e.g. Festive Fashion Sale"></label>
 <label class="fl">Poster headline (big text on poster)<input id="adHeadline" placeholder="e.g. Festive Sale — Up To 50% Off!"></label>
 <label class="fl">Poster button text<input id="adButton" value="Shop Now"></label>
@@ -105,26 +133,35 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <label class="fl">Category<select id="adCategory"><option>Shopping</option><option>Education</option><option>Food</option><option>Beauty</option><option>Services</option><option>Other</option></select></label>
 </div>
 <label class="fl">Redirect link — poster click opens this<input id="adLink" value="https://t.me/"></label>
-<h3>Poster image — resizer</h3>
-<p class="sub">Any photo becomes exactly <b>1080 × 675</b>, filled edge to edge. Upload again anytime.</p>
-<input type="file" id="posterFile" accept="image/*,.heic,.heif">
-<div class="err" id="posterMsg" role="status"></div>
-<canvas id="posterCanvas" width="1080" height="675"></canvas>
-<div class="row"><button class="ghost" id="downloadPoster">Download 1080×675</button></div>
-<label class="fl">Budget (TON, min 10)<input id="adBudget" type="number" min="10" step="any" value="10"></label>
-<label class="fl">Pay per click (TON) — you choose<select id="adRate"><option value="0.01">0.01 TON per click</option><option value="0.02">0.02 TON per click</option><option value="0.03">0.03 TON per click</option><option value="0.04">0.04 TON per click</option><option value="0.05">0.05 TON per click</option><option value="0.10">0.10 TON per click</option><option value="custom">Custom amount…</option></select></label>
+<label class="fl">Poster sub-text (optional)<textarea id="adSubtext" placeholder="Small line under the headline..."></textarea></label>
+<label class="fl">Rules (optional)<textarea id="adRules" placeholder="Keep poster unchanged, redirect link must stay, no fake claims..."></textarea></label>
+<div class="row"><label class="fl">Price per click (TON)<input id="adRate" type="number" min="0.001" step="any" value="0.02"></label><label class="fl">Total (TON) — min 10<input id="adBudget" type="number" min="10" step="any" value="10"></label></div>
 <label class="fl hidden" id="adRateCustomWrap">Custom per click (TON)<input id="adRateCustom" type="number" min="0.001" step="any" placeholder="e.g. 0.02"></label>
-<div class="stat" id="clicksEstimate" role="status" style="margin:6px 0 10px"><span>You will get</span><b>1,000 clicks</b></div>
+<div class="summarybox" id="clicksEstimate" role="status"></div>
 <p class="sub" id="clicksFormula" style="margin-top:-4px">At 0.01 TON per click. Clicks = budget ÷ rate.</p>
 <label class="fl">Schedule start<input id="adStart" type="datetime-local"></label>
 <label class="fl">Schedule end<input id="adEnd" type="datetime-local"></label>
-<button id="createAd" style="width:100%">Submit ad for review</button>
+<button id="createAd" style="width:100%;padding:17px;font-size:17px">Send poster for verification</button>
 <div class="ok" id="advMsg"></div>
 <small>Ads go live only after admin verification. Budget is not charged in this web demo.</small>
-</div></section>
+</div>
+<h2 style="margin:22px 4px 10px">My posters</h2><div id="myPosters"><div class="emptycard">No poster ads yet.</div></div>
+<div class="glass" style="margin-top:18px"><h3 style="font-size:19px;margin-top:0">Preview — exactly how your poster will appear</h3>
+<p class="sub">Auto-resized to universal size 1080×675. This is your Get Link card:</p>
+<div class="previewcard"><div class="posterart" id="previewArt"><h3 id="previewHeadline">Your poster headline</h3><span class="pillbtn" id="previewButton">Shop Now &nbsp;→</span></div>
+<div class="postertitle"><h3 id="previewTitle">Campaign title</h3><span class="rate" id="previewRate">0.02 TON/click</span></div>
+<p class="byline" id="previewByline">by Brand</p><div class="meta"><span>Budget left <b id="previewBudget">9 TON</b></span><span>Verified <b>0</b></span><span><span class="livedot">●</span> Live</span></div></div>
+<p class="sub" style="margin-top:16px">And the share post sharers will post — poster + redirect link in-built:</p>
+<div class="previewcard"><p style="margin:4px 0"><b id="sharePreviewTitle">Campaign title — by Brand</b><br><span id="sharePreviewButton">Shop Now</span> 👉<br><span id="sharePreviewLink" style="word-break:break-all">https://t.me/</span></p></div></div></section>
 
-<section id="tab-diary" class="hidden" style="margin-top:14px"><div class="glass">
-<h2>Diary</h2>
+<section id="tab-diary" class="hidden" style="margin-top:14px">
+<div class="glass walletcard"><div class="sub">💎 TON wallet</div><div class="big" id="walletBal">0 TON</div>
+<div class="row"><button class="outline" type="button" onclick="document.getElementById('depAmt').focus()">+ Add TON</button><button class="outline" type="button" onclick="document.getElementById('wdAmt').focus()">Withdraw</button></div>
+<p class="sub">Manual number only. Deposit: instant + owner verify. Withdrawal: 5% fee, removed after verification.</p></div>
+<div class="glass diarycard" style="margin-top:14px"><div class="book">📓</div><h2>Diary Panel</h2><p class="sub">Verify posters, wallet requests and shared posts.<br>Only verified posts earn.</p></div>
+<h3 style="margin:20px 4px 10px">💎 TON wallet verification (<span id="verifyCount">0</span>)</h3>
+<div class="emptycard" id="verifyQueue">No wallet requests waiting. Deposits add instantly as a manual number; withdrawals are removed only after verification here.</div>
+<div class="glass" style="margin-top:14px"><h2>Diary</h2>
 <div class="stats"><div class="statcard"><div class="k">Balance</div><div class="v" id="bal" style="font-size:24px">0 TON</div></div>
 <div class="statcard"><div class="k">In</div><div class="v" id="ledIn" style="font-size:24px">+0 TON</div></div></div>
 <div class="stats"><div class="statcard"><div class="k">Out</div><div class="v" id="ledOut" style="font-size:24px">-0 TON</div></div>
@@ -167,7 +204,7 @@ img,canvas{-webkit-user-drag:none;user-drag:none}
 <div class="stat"><span>Reserve coverage</span><b id="vaultCoverage">—</b></div>
 <p class="sub">Company funds = verified deposits minus verified withdrawals. Real TON stays in the separate company wallet; the app only shows the number. Demo TON and pending deposits are excluded. Totals are on this device until the backend is connected.</p>
 <h3>Money ledger</h3><div id="activity"><small>No activity yet.</small></div>
-<button class="ghost" id="logout" style="width:100%;margin-top:14px">Logout</button>
+
 </div></section>
 </main>
 <p class="sub" style="text-align:center;margin-top:16px">Stargram · @StargramAdsBot</p>
@@ -210,7 +247,7 @@ function renderAds(){const ads=[...store.get('myads',[]),...demoAds];
   <p class="insights">Insights: 0 verified clicks · 0 verified shares · sharer payouts ₹0</p>
   <div class="row"><button onclick="shareAd(${i})">Get My Link</button><button class="outline" onclick="pauseAd(${i},this)">Pause poster</button></div>
  </div>`).join('');
- window._ads=ads}
+ window._ads=ads;const mine=store.get('myads',[]);if($('myPosters'))$('myPosters').innerHTML=mine.length?mine.map(a=>'<div class="postercard"><div class="postertitle"><h3>'+esc(a.title)+'</h3><span class="rate">'+esc(a.rate)+'</span></div><p class="byline">by '+esc(a.brand)+' · Pending review</p></div>').join(''):'<div class="emptycard">No poster ads yet.</div>'}
 window.pauseAd=(i,btn)=>{const live=$('live-'+i);const paused=btn.textContent.trim()==='Pause poster';
  btn.textContent=paused?'Resume poster':'Pause poster';
  if(live)live.innerHTML=paused?'<span style="color:#f59e0b">●</span> Paused':'<span class="livedot">●</span> Live'};
@@ -221,8 +258,8 @@ window.sharePinned=async()=>{const ref=user?(user.affiliateCode||ensureAffiliate
  const text=`Share Stargram and get 20% commission\nhttps://t.me/StargramAdsBot?ref=${encodeURIComponent(ref)}`;
  try{await navigator.clipboard.writeText(text);alert('Your Stargram share link copied.')}catch(e){prompt('Copy your link:',text)}};
 function showApp(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('tabs').classList.toggle('hidden',!user);
- $('who').textContent=user?`Logged in as @${user.username} (${user.role})${user.test?' · TEST ACCOUNT':''}${user.invitedBy?' · Invited by @'+user.invitedBy:(user.invitedByCode?' · Invited via share link':'')}`:'';
- if(user){$('bal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
+ $('who').textContent=user?`Hi ${user.username}`:'Poster ads for Telegram. Share a poster, earn per verified click.';$('logout').classList.toggle('hidden',!user);
+ if(user){$('bal').textContent=realBalance()+' TON';if($('walletBal'))$('walletBal').textContent=realBalance()+' TON';$('demoRow').classList.toggle('hidden',!user.test);$('demoNote').classList.toggle('hidden',!user.test);renderAds();renderActivity()}}
 function realBalance(){return user?+store.get('balance_'+user.username,0)||0:0}
 function setMode(m){mode=m;
  $('authTitle').textContent=m==='login'?'Log in':'Register';
@@ -278,7 +315,7 @@ $('posterFile').onchange=async e=>{const input=e.target;const f=input.files&&inp
    const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('decode'));setTimeout(()=>reject(new Error('decode')),8000);i.src=url});
    ctx.drawImage(img,0,0,1080,675)}
   posterData=c.toDataURL('image/jpeg',.9);
-  msg.style.color='#15803d';msg.textContent='Poster ready: 1080 × 675. Upload another image anytime.';
+  msg.style.color='#15803d';msg.innerHTML='✓ Resized → <b>1080×675</b> JPG';updatePreview();
  }catch(err){
   posterData='';
   msg.style.color='#b91c1c';
@@ -286,16 +323,23 @@ $('posterFile').onchange=async e=>{const input=e.target;const f=input.files&&inp
  }finally{if(url)URL.revokeObjectURL(url);input.value=''}};
 $('downloadPoster').onclick=()=>{const a=document.createElement('a');a.download='stargram-poster-1080x675.jpg';
  a.href=$('posterCanvas').toDataURL('image/jpeg',.92);a.click()};
-function adRateValue(){return $('adRate').value==='custom'?(parseFloat($('adRateCustom').value)||0):parseFloat($('adRate').value)}
-function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();$('adRateCustomWrap').classList.toggle('hidden',$('adRate').value!=='custom');const clicks=rate>0?Math.floor(bud/rate):0;$('clicksEstimate').innerHTML='<span>You will get</span><b>'+clicks.toLocaleString()+' clicks</b>';$('clicksFormula').textContent=rate>0?('At '+rate+' TON per click. Clicks = budget ÷ rate.'):'Enter a per-click amount above 0.'}
-$('adBudget').addEventListener('input',updateClicksEstimate);$('adRate').addEventListener('change',updateClicksEstimate);$('adRateCustom').addEventListener('input',updateClicksEstimate);updateClicksEstimate();
+function adRateValue(){return parseFloat($('adRate').value)||0}
+function updateClicksEstimate(){const bud=parseFloat($('adBudget').value)||0,rate=adRateValue();const fee=bud*0.1,ad=bud-fee;const clicks=rate>0?Math.floor(ad/rate):0;
+ $('clicksEstimate').innerHTML='Total: '+bud+' TON · Platform fee 10%: −'+(+fee.toFixed(2))+' TON · Ad budget: '+(+ad.toFixed(2))+' TON<div class="sub">Wallet: '+realBalance()+' TON · deducted from wallet · verified before live<br>You will get approx. ≈ '+clicks.toLocaleString()+' clicks at '+rate+' TON/click.</div>';
+ $('clicksFormula').textContent='';updatePreview()}
+function updatePreview(){if(!$('previewTitle'))return;const t=$('adTitle').value.trim()||'Campaign title',b=$('adBrand').value.trim()||'Brand',hl=$('adHeadline').value.trim()||'Your poster headline',bt=$('adButton').value.trim()||'Shop Now',rate=adRateValue(),bud=parseFloat($('adBudget').value)||0;
+ $('previewTitle').textContent=t;$('previewHeadline').textContent=hl;$('previewButton').innerHTML=esc(bt)+' &nbsp;→';$('previewRate').textContent=rate+' TON/click';$('previewByline').textContent='by '+b;$('previewBudget').textContent=(+(bud*0.9).toFixed(2))+' TON';
+ $('sharePreviewTitle').textContent=t+' — by '+b;$('sharePreviewButton').textContent=bt;$('sharePreviewLink').textContent=$('adLink').value.trim()||'https://t.me/';
+ if(posterData)$('previewArt').innerHTML='<img src="'+posterData+'" alt="">'}
+['adTitle','adBrand','adHeadline','adButton','adLink'].forEach(id=>$(id).addEventListener('input',updatePreview));
+$('adBudget').addEventListener('input',updateClicksEstimate);$('adRate').addEventListener('change',updateClicksEstimate);updateClicksEstimate();
 $('createAd').onclick=()=>{const t=$('adTitle').value.trim(),b=$('adBrand').value.trim(),l=$('adLink').value.trim(),bud=+$('adBudget').value,st=$('adStart').value,en=$('adEnd').value,hl=$('adHeadline').value.trim(),bt=$('adButton').value.trim()||'Shop Now',cat=$('adCategory').value;
  if(!t||!hl||!b||!/^https:\/\/\S+/.test(l)||l==='https://t.me/')return $('advMsg').textContent='Fill campaign title, poster headline, brand and a full https:// redirect link.';
  if(!Number.isFinite(bud)||bud<10||bud>1000000)return $('advMsg').textContent='Minimum budget is 10 TON.';
  const rate=adRateValue();if(!(rate>0))return $('advMsg').textContent='Enter a per-click amount above 0 TON.';
  if(!st||!en)return $('advMsg').textContent='Pick schedule start and end date/time.';
  if(new Date(en)<=new Date(st))return $('advMsg').textContent='Schedule end must be after start.';
- const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud/rate),link:l,img:posterData,start:st,end:en});
+ const ads=store.get('myads',[]);ads.unshift({title:t,headline:hl,button:bt,brand:b,category:cat,rate:rate+' TON/click',budget:bud+' TON',budgetLeft:bud+' TON',clicks:Math.floor(bud*0.9/rate),platformFee:bud*0.1,budgetForClicks:bud*0.9,subtext:$('adSubtext').value.trim(),rules:$('adRules').value.trim(),link:l,img:posterData,start:st,end:en});
  store.set('myads',ads);renderAds();$('advMsg').textContent='Submitted for admin review. It shows in Get Link on this device as pending.'};
 function affiliateLink(){const code=user?(user.affiliateCode||ensureAffiliateCode(user.username)||user.username):'guest';return 'https://t.me/StargramAdsBot?ref='+encodeURIComponent(code)}
 function activityAmount(x){return +(x.amount??((String(x.label).match(/[0-9.]+/)||[0])[0]))||0}
@@ -342,6 +386,7 @@ function renderActivity(){let a=store.get('activity',[]);
  if($('ledOut'))$('ledOut').textContent='-'+out+' TON';
  if($('ledPend'))$('ledPend').textContent=pend+' TON';
  $('activity').innerHTML=a.length?a.map(x=>`<div class="stat"><span>${esc(x.label)}<br><small>${esc(x.status)}</small></span><b>${dir(x)==='in'?'+':'-'}${amt(x)} TON</b></div>`).join(''):'<small>No activity yet.</small>';
+ const pendList=a.filter(x=>x.status==='Pending');if($('verifyCount'))$('verifyCount').textContent=pendList.length;if($('verifyQueue'))$('verifyQueue').innerHTML=pendList.length?pendList.map(x=>esc(x.label)+' — Pending verification').join('<br>'):'No wallet requests waiting. Deposits add instantly as a manual number; withdrawals are removed only after verification here.';
  renderAffiliate();renderVault()}
 $('deposit').onclick=()=>{const amt=+$('depAmt').value;if(!Number.isFinite(amt)||amt>1000000)return alert('Enter a valid deposit amount.');if(amt<10)return alert('Minimum deposit is 10 TON.');
  const a=store.get('activity',[]);a.unshift({label:`Deposit ${amt} TON`,amount:amt,dir:'in',status:'Pending'});store.set('activity',a);renderActivity();
