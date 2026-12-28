@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stargram — Daily Horoscope, Birth Chart &amp; Astrology Posters</title>
+  <meta name="description" content="Stargram Astrology: Personalized daily horoscopes, interactive natal birth chart wheel, zodiac compatibility, and shareable celestial posters.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23F4C414'/><text x='32' y='43' text-anchor='middle' font-size='34' fill='%231E2329'>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandLogo">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">Stargram</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-view="horoscope" id="navHoroscope">Daily</button>
+        <button type="button" class="nav-link" data-view="chart" id="navChart">Free Kundli</button>
+        <button type="button" class="nav-link" data-view="match" id="navMatch">Compatibility</button>
+        <button type="button" class="nav-link" data-view="poster" id="navPoster">Poster Studio</button>
+        <button type="button" class="nav-link" data-view="bot" id="navBot">Sage Bot</button>
+      </nav>
+      <button type="button" class="btn-pro" id="openProModal">Stargram+</button>
+    </div>
+  </header>
+
+  <main id="top" class="container main-content">
+    <section class="almanac-banner" aria-label="Today's celestial summary">
+      <div class="almanac-meta">
+        <span class="eyebrow" id="todayDateLabel">CELESTIAL ALMANAC</span>
+        <h1 class="hero-title" id="heroHeadline">Align your day with the sky.</h1>
+        <p class="hero-sub" id="moonSummary">Calculating current lunar phase and planetary transit…</p>
+      </div>
+      <div class="almanac-pill-group">
+        <div class="almanac-stat">
+          <span class="stat-label">Lunar Phase</span>
+          <strong class="stat-value" id="moonPhaseValue">—</strong>
+        </div>
+        <div class="almanac-stat">
+          <span class="stat-label">Sun Transit</span>
+          <strong class="stat-value" id="sunTransitValue">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DAILY HOROSCOPE -->
+    <section class="view-section active" id="view-horoscope" aria-labelledby="navHoroscope">
+      <div class="section-head">
+        <span class="eyebrow">12 ZODIAC SIGNS</span>
+        <h2>Daily Horoscope</h2>
+      </div>
+
+      <div class="zodiac-strip" id="zodiacStrip" role="tablist" aria-label="Select zodiac sign"></div>
+
+      <div class="reading-layout">
+        <article class="card reading-main" id="dailyReadingCard">
+          <div class="reading-header">
+            <div class="sign-identity">
+              <span class="sign-glyph" id="selectedGlyph" aria-hidden="true">♈</span>
+              <div>
+                <h3 id="selectedSignName">Aries</h3>
+                <p class="sign-meta" id="selectedSignMeta">Mar 21 – Apr 19 · Fire · Ruled by Mars</p>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="makeSignPosterBtn">Create Poster</button>
+          </div>
+
+          <p class="reading-lead" id="dailyOverview"></p>
+
+          <div class="aspects-grid">
+            <div class="aspect-item">
+              <span class="aspect-label">Love &amp; Bonds</span>
+              <p id="dailyLove"></p>
+            </div>
+            <div class="aspect-item">
+              <span class="aspect-label">Career &amp; Focus</span>
+              <p id="dailyCareer"></p>
+            </div>
+            <div class="aspect-item">
+              <span class="aspect-label">Wealth &amp; Decisions</span>
+              <p id="dailyWealth"></p>
+            </div>
+            <div class="aspect-item">
+              <span class="aspect-label">Wellness &amp; Energy</span>
+              <p id="dailyWellness"></p>
+            </div>
+          </div>
+        </article>
+
+        <aside class="card reading-sidebar">
+          <span class="eyebrow">TODAY'S ALIGNMENT</span>
+          <ul class="alignment-list">
+            <li><span>Lucky Number</span><strong id="luckyNumber">—</strong></li>
+            <li><span>Power Color</span><strong id="luckyColor">—</strong></li>
+            <li><span>Peak Window</span><strong id="peakHour">—</strong></li>
+            <li><span>Overall Vibe</span><strong id="overallScore">—</strong></li>
+          </ul>
+          <blockquote class="mantra-box" id="dailyMantra"></blockquote>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: BIRTH CHART -->
+    <section class="view-section" id="view-chart" aria-labelledby="navChart">
+      <div class="section-head">
+        <span class="eyebrow">NATAL SNAPSHOT</span>
+        <h2>Birth Chart &amp; Big Three</h2>
+      </div>
+
+      <div class="chart-layout">
+        <form class="card chart-form" id="birthChartForm">
+          <div class="field">
+            <label for="birthName">Full Name</label>
+            <input type="text" id="birthName" placeholder="e.g., Aarav Sharma" value="Aarav" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="birthDate">Birth Date</label>
+              <input type="date" id="birthDate" value="1998-08-14" required>
+            </div>
+            <div class="field">
+              <label for="birthTime">Birth Time</label>
+              <input type="time" id="birthTime" value="07:30" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="birthCity">Birth City</label>
+            <input type="text" id="birthCity" placeholder="e.g., Mumbai, IN" value="Mumbai, India" required>
+          </div>
+          <button type="submit" class="btn-primary" id="calculateChartBtn">Calculate Natal Chart</button>
+          <p class="form-note">Saved locally in your browser so your chart stays ready when you return.</p>
+        </form>
+
+        <div class="card chart-result" id="chartResultCard">
+          <div class="wheel-wrap">
+            <svg id="natalWheelSvg" viewBox="0 0 360 360" width="320" height="320" role="img" aria-label="Interactive natal birth chart wheel"></svg>
+          </div>
+          <div class="big-three-wrap">
+            <div class="big-three-header">
+              <h3 id="chartOwnerTitle">Aarav's Natal Snapshot</h3>
+              <span class="life-path-tag" id="lifePathBadge">Life Path —</span>
+            </div>
+            <div class="big-three-grid">
+              <div class="planet-card">
+                <span class="planet-role">Sun Sign · Core</span>
+                <strong id="chartSunSign">—</strong>
+                <p id="chartSunDesc"></p>
+              </div>
+              <div class="planet-card">
+                <span class="planet-role">Moon Sign · Inner</span>
+                <strong id="chartMoonSign">—</strong>
+                <p id="chartMoonDesc"></p>
+              </div>
+              <div class="planet-card">
+                <span class="planet-role">Rising · Ascendant</span>
+                <strong id="chartRisingSign">—</strong>
+                <p id="chartRisingDesc"></p>
+              </div>
+            </div>
+            <div class="elements-bar-wrap" id="elementBalanceWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COMPATIBILITY -->
+    <section class="view-section" id="view-match" aria-labelledby="navMatch">
+      <div class="section-head">
+        <span class="eyebrow">SYNASTRY CHECK</span>
+        <h2>Zodiac Compatibility</h2>
+      </div>
+
+      <div class="card match-card">
+        <div class="match-selectors">
+          <div class="field">
+            <label for="matchSignA">First Sign</label>
+            <select id="matchSignA"></select>
+          </div>
+          <div class="match-ampersand" aria-hidden="true">&amp;</div>
+          <div class="field">
+            <label for="matchSignB">Second Sign</label>
+            <select id="matchSignB"></select>
+          </div>
+        </div>
+
+        <div class="match-output" id="matchOutput">
+          <div class="match-score-block">
+            <span class="eyebrow">HARMONY SCORE</span>
+            <div class="match-score" id="matchScoreValue">88%</div>
+            <span class="match-verdict" id="matchVerdict">Magnetic Alignment</span>
+          </div>
+          <div class="match-details">
+            <p class="match-summary" id="matchSummary"></p>
+            <div class="match-columns">
+              <div>
+                <span class="aspect-label">Natural Strengths</span>
+                <p id="matchStrengths"></p>
+              </div>
+              <div>
+                <span class="aspect-label">Growth Areas</span>
+                <p id="matchChallenges"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: POSTER STUDIO -->
+    <section class="view-section" id="view-poster" aria-labelledby="navPoster">
+      <div class="section-head">
+        <span class="eyebrow">SHAREABLE ART</span>
+        <h2>Astrology Poster Studio</h2>
+      </div>
+
+      <div class="poster-layout">
+        <div class="card poster-controls">
+          <div class="field">
+            <label for="posterSignSelect">Zodiac Sign</label>
+            <select id="posterSignSelect"></select>
+          </div>
+          <div class="field">
+            <label for="posterThemeSelect">Editorial Theme</label>
+            <select id="posterThemeSelect">
+              <option value="parchment">Almanac Parchment</option>
+              <option value="observatory">Midnight Observatory</option>
+              <option value="solar">Burnished Solar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="posterCustomNote">Personal Line / Mantra</label>
+            <input type="text" id="posterCustomNote" maxlength="90" placeholder="Write a short mantra or leave today's">
+          </div>
+          <div class="poster-actions">
+            <button type="button" class="btn-primary" id="downloadPosterBtn">Download PNG Poster</button>
+            <button type="button" class="btn-secondary" id="copyCaptionBtn">Copy Share Caption</button>
+          </div>
+          <p class="form-note" id="posterStatusNote">Sized 1080×1350 for Instagram, WhatsApp Status &amp; Telegram.</p>
+        </div>
+
+        <div class="card poster-preview-wrap">
+          <canvas id="posterCanvas" width="720" height="900" aria-label="Astrology poster preview"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CLASSICAL SAGE BOT -->
+    <section class="view-section" id="view-bot" aria-labelledby="navBot">
+      <div class="section-head">
+        <span class="eyebrow">30 CLASSICAL BOOKS · GROUNDED ORACLE</span>
+        <h2>Stargram Sage Bot</h2>
+      </div>
+
+      <div class="bot-layout">
+        <div class="card bot-chat-card">
+          <div class="bot-header-bar">
+            <div>
+              <strong>Classical Astrology Sage</strong>
+              <p class="bot-sub">Trained strictly on 30 historical texts (Vedic, Hellenistic, Persian-Arabic &amp; Renaissance). Every answer cites its source books.</p>
+            </div>
+            <span class="life-path-tag" id="botCorpusBadge">30 Books Loaded</span>
+          </div>
+
+          <div class="bot-prompts" id="botPrompts">
+            <button type="button" class="prompt-chip" data-q="What do classical books say about career and the 10th house?">Career &amp; 10th House</button>
+            <button type="button" class="prompt-chip" data-q="How do Vedic and Hellenistic texts judge marriage and love compatibility?">Marriage &amp; Love</button>
+            <button type="button" class="prompt-chip" data-q="Explain Saturn Sade Sati and Dasha timing from classical texts.">Saturn &amp; Timing</button>
+            <button type="button" class="prompt-chip" data-q="What is Atmakaraka vs Lot of Fortune?">Atmakaraka &amp; Fortune</button>
+            <button type="button" class="prompt-chip" data-q="How do classical books advise picking an auspicious time or remedies?">Timing &amp; Remedies</button>
+          </div>
+
+          <div class="bot-messages" id="botMessages" aria-live="polite"></div>
+
+          <form class="bot-input-row" id="botForm">
+            <input type="text" id="botInput" placeholder="Ask about houses, dasha, love, career, Saturn, horary, or a classical book…" required>
+            <button type="submit" class="btn-primary" id="botSendBtn">Ask Sage</button>
+          </form>
+        </div>
+
+        <aside class="card bot-library-card">
+          <div class="library-head">
+            <span class="eyebrow">TRAINING CORPUS</span>
+            <h3>30 Historical Books</h3>
+            <select id="libraryTraditionFilter" aria-label="Filter books by tradition">
+              <option value="all">All Traditions (30)</option>
+              <option value="Vedic / Jyotisha">Vedic / Jyotisha (10)</option>
+              <option value="Babylonian & Hellenistic">Babylonian &amp; Hellenistic (8)</option>
+              <option value="Persian & Arabic">Persian &amp; Arabic (6)</option>
+              <option value="Medieval & Renaissance">Medieval &amp; Renaissance (6)</option>
+            </select>
+          </div>
+          <div class="library-list" id="libraryList"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Stargram Astrology · Celestial Almanac &amp; Poster Studio</span>
+      <span>For reflection &amp; entertainment</span>
+    </div>
+  </footer>
+
+  <!-- STARGRAM+ PRO MODAL -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeProModal" aria-label="Close modal">×</button>
+      <span class="eyebrow">STARGRAM+ MEMBERSHIP</span>
+      <h2 id="proModalTitle">Unlock Full Celestial Reports</h2>
+      <p class="modal-lead">Turn daily curiosity into a personal cosmic guide—built for web and Telegram Mini App monetization.</p>
+      <ul class="pro-features">
+        <li>Full 12-month planetary transit &amp; Dasha timeline</li>
+        <li>Detailed Birth Chart &amp; Synastry PDF downloads</li>
+        <li>Watermark-free 4K Astrology Posters</li>
+        <li>Priority daily alerts on WhatsApp or Telegram</li>
+      </ul>
+      <div class="pro-pricing">
+        <div class="price-option">
+          <span class="price-plan">Monthly</span>
+          <strong>₹199 / mo</strong>
+          <small>or 120 Telegram Stars</small>
+        </div>
+        <div class="price-option featured">
+          <span class="price-plan">Annual Almanac</span>
+          <strong>₹1,499 / yr</strong>
+          <small>Save 37% · Best value</small>
+        </div>
+      </div>
+      <button type="button" class="btn-primary full-width" id="proDemoBtn">Preview Pro Experience (Free Demo)</button>
+    </div>
+  </div>
+
+  <script src="books_corpus.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
